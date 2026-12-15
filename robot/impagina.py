@@ -6,8 +6,41 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '13'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '14'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
+
+# parole -> disegno (assets/disegni.js); vince la prima regola che trova qualcosa
+REGOLE = [
+    ('frigo', r'frigo|ghiacci'), ('abbazia', r'monac|abbazia|benedettin'), ('cantina', r'cantin'), ('casa', r'\bcas[ae]\b|salotto|ambiente'),
+    ('termometro', r'°c|temperatur|gradi'), ('botte', r'barrique|\bbotti?\b|rovere|legno'),
+    ('mare', r'\bmare\b|fondal|sott.acqua|relitt|onde|portofino'), ('sassi', r'sass|pietr|terreno'),
+    ('anelli', r'matrimoni|sposa|nozze'),
+    ('libro', r'regol|denominazion|\bdoc\b|disciplinar'), ('lente', r'etichett|lettere|codic'),
+    ('stelle', r'stell|bollicin|brindis'), ('medaglia', r'critic|premi|leggend|mito\b'),
+    ('corona', r'lusso|maison|\bre\b|regina|prestig'), ('prezzo', r'prezz|€|spend|\beuro\b'),
+    ('grappolo', r'vign|\bvit[ei]\b|\buve\b|uva|cabernet|sangiovese|grappol|vendemmi'),
+    ('calendario', r"\b1[6-9]\d\d\b|\b20[0-2]\d\b|anni\s*['’]?\d0"),
+    ('bottiglia', r'bottigli|annata'), ('fumetto', r'comment|scrivi|domand'),
+]
+
+
+def scegli_disegno(s, usati):
+    if 'dis' in s:
+        return (None, '') if s['dis'] in ('', 'nessuno', 'no') else (s['dis'], '')
+    testi = [' '.join(str(s.get(k, '')) for k in ('kick', 'big')).lower(), str(s.get('body', '')).lower()]
+    generici = ('bottiglia', 'fumetto')
+    giri = [(t, r) for t in testi for r in REGOLE if r[0] not in generici] + [(' '.join(testi), r) for r in REGOLE if r[0] in generici]
+    for testo, (nome, rx) in giri:
+        if nome == 'calendario' and s['t'] == 'big':
+            continue
+        if re.search(rx, testo) and nome not in usati:
+            arg = ''
+            if nome == 'calendario':
+                anno = re.search(r'\b(1[6-9]\d\d|20[0-2]\d)\b', testo)
+                dec = re.search(r"anni\s*['’]?(\d0)", testo)
+                arg = anno.group(1) if anno else (f"anni ’{dec.group(1)}" if dec else '')
+            return nome, arg
+    return (None, '') if 'bicchiere' in usati else ('bicchiere', '')
 
 
 def m(s):
@@ -86,6 +119,10 @@ em{{font-style:normal;color:var(--red)}} u{{text-decoration:none;color:var(--gol
 .cta .main{{justify-content:flex-start;padding-top:70px}}
 .cta .body{{max-width:820px}}
 .follow{{color:var(--red);margin-top:34px;font:700 52px "Caveat"}}
+/* disegni a pastello nelle slide interne */
+.s.dis .main{{justify-content:flex-start;padding-top:90px;padding-bottom:400px}}
+.dis-ill{{position:absolute;right:70px;bottom:92px;width:420px;height:420px;transform:rotate(var(--r));filter:url(#crayon);z-index:1;color:var(--red)}}
+.inv .dis-ill{{color:var(--paper)}}
 /* copertina illustrata: titolo al centro, soggetto sul cerchio, note a mano con freccia */
 .k2 .top .hdl{{font:400 34px "Caveat Brush";color:var(--red);filter:url(#crayon)}}
 .k2 .main{{justify-content:flex-start;align-items:center;text-align:center;padding:40px 0 0;flex:none;height:520px}}
@@ -223,6 +260,11 @@ def slide_html(post, s, i, n, foto):
     elif t == 'cta':
         main = f'<h2 class="hand big" data-fit>{m(s["big"])}</h2><p class="body">{m(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
         extra = f'<img class="char" src="{A}/char-cut.png">'
+    if t in ('text', 'big') and s.get('_dis'):
+        nome, arg, seed = s['_dis']
+        cls += ' dis'
+        extra += (f'<svg class="rd dis-ill" style="--r:{(-4 if i % 2 else 4)}deg" viewBox="0 0 400 400" '
+                  f'data-d="{nome}" data-arg="{e(arg)}" data-seed="{seed}"></svg>')
     go = ' →' if i < n else ''
     return (f'<section class="s {cls}"><div class="top"><span class="pill">{e(post["rub"])}</span></div>'
             f'<div class="main">{main}</div><div class="ft"><span>{HANDLE}</span><span>{i}/{n}{go}</span></div>{extra}</section>')
@@ -233,15 +275,25 @@ async def impagina(page, post, cartella, foto):
         foto = prepara(foto, cartella, 'foto-1')
         foto['altre'] = [prepara(f, cartella, f'foto-{i+2}') for i, f in enumerate(foto.get('altre', []))]
     slides = [s for s in post['slides'] if s['t'] != 'photo']  # niente slide fatte solo di una foto
+    usati = set()
+    if post['slides'] and post['slides'][0].get('ill') == 'thermo':
+        usati.add('termometro')
+    for k, s in enumerate(slides):
+        if s['t'] in ('text', 'big'):
+            nome, arg = scegli_disegno(s, usati)
+            if nome:
+                usati.add(nome)
+                s['_dis'] = (nome, arg, k * 7 + 3)
     n = len(slides)
     body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
-    doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{SVGDEF}{body}</body></html>'
+    doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style><script src="{A}/rough.js"></script><script src="{A}/disegni.js"></script></head><body>{SVGDEF}{body}</body></html>'
     p = pathlib.Path(cartella) / 'pagina.html'
     p.write_text(doc)
     await page.goto(p.as_uri())
     await page.evaluate('document.fonts.ready')
     await page.wait_for_load_state('networkidle')
     await page.wait_for_timeout(200)
+    await page.evaluate('window.disegna && disegna()')
     await page.evaluate(FIT)
     files = []
     for i, el in enumerate(await page.query_selector_all('.s')):

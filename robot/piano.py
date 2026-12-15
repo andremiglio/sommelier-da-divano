@@ -15,6 +15,9 @@ Le slide si scrivono così (parti separate da " | "):
   risposte | 1 = risposta ; 2 = risposta | testo finale
   foto     | didascalia
   chiusura | titolo | testo
+
+In fondo a una slide si può aggiungere  | disegno: botte  (o  disegno: nessuno).
+Senza, il robot sceglie il disegno dalle parole della slide.
 """
 import csv, hashlib, io, json
 
@@ -36,6 +39,15 @@ def _pairs(cell):
 
 def parse_slide(cell):
     p = _split(cell)
+    dis = next((x.split(':', 1)[1].strip().lower() for x in p if x.lower().startswith('disegno:')), None)
+    p = [x for x in p if not x.lower().startswith('disegno:')]
+    d = _parse(p)
+    if dis is not None:
+        d['dis'] = dis
+    return d
+
+
+def _parse(p):
     kind = p[0].lower()
     g = lambda i: p[i] if len(p) > i else ''
     if kind == 'testo':
