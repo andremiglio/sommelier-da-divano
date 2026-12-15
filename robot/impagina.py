@@ -1,11 +1,12 @@
 """Impagina i caroselli nello stile del logo: carta crema, pastello bordeaux, polaroid per le foto."""
 import html, pathlib
+from PIL import Image
 from .disegni import ill
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '5'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '6'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -38,6 +39,9 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .pola .cred{{font:400 17px/1.3 "DM Sans";color:#7a6a66;text-align:center;margin-top:10px;max-height:46px;overflow:hidden}}
 .pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
 .cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
+.pola.wide img{{aspect-ratio:4/3}}
+.cover .pola.wide{{width:600px;bottom:150px}}
+.photo .pola.wide{{width:900px;margin-left:-450px;top:290px}}
 .photo .pola{{left:50%;top:190px;width:760px;margin-left:-380px;transform:rotate(-2.5deg)}}
 .photo .main{{visibility:hidden}}
 .kick{{font:700 50px "Caveat";margin-bottom:10px;opacity:.9}}
@@ -73,7 +77,12 @@ FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.
 
 def polaroid(foto, cap=''):
     cred = foto.get('credito', '') if foto.get('fonte') != 'ufficiale' else ''
-    return (f'<div class="pola"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
+    try:
+        w, h = Image.open(foto['path']).size
+    except Exception:
+        w, h = 4, 5
+    larga = ' wide' if w > h * 1.15 else ''
+    return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
             f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')
 
 
