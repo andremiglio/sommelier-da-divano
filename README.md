@@ -16,12 +16,11 @@ Ogni notte il robot legge il piano editoriale (Google Sheet), prende i post **ap
 | Testo | `testo \| piccolo titolo \| titolo \| testo` |
 | Numero grande | `numero \| piccolo titolo \| 60 m \| testo` |
 | Lista | `lista \| piccolo titolo \| titolo \| voce = valore ; voce = valore` |
-| Foto grande | `foto \| didascalia` |
 | Quiz | `quiz \| 1 di 5 \| domanda \| risposta A \| risposta B` |
 | Risposte | `risposte \| 1 = risposta ; 2 = risposta \| testo finale` |
 | Chiusura | `chiusura \| titolo \| testo` |
 
-La copertina si fa dalle colonne `titolo`, `sottotitolo`, `disegno` (thermo, stones, sea, label, hills, coupe, quiz) e `timbro`. Se c'è una foto, in copertina va la polaroid al posto del disegno.
+La copertina si fa dalle colonne `titolo`, `sottotitolo`, `disegno` (thermo, stones, sea, label, hills, coupe, quiz) e `timbro`. Le foto vanno solo in copertina, al posto del disegno: una bottiglia scontornata (PNG o fondo bianco) appoggiata sulla carta, una foto ambientata nella polaroid, o tutte e due insieme. Non ci sono slide fatte solo di una foto.
 
 ## Dove guardare
 

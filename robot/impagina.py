@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '10'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '11'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -47,6 +47,11 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .cut.c-cover img{{max-height:820px;transform:rotate(4deg)}}
 .cut.c-photo{{left:50%;top:170px;margin-left:-300px;width:600px;height:1040px;justify-content:flex-end}}
 .cut.c-photo img{{max-height:960px}}
+.cover.phc .main{{padding-bottom:640px}}
+.cover.phc .sub{{position:static;width:auto;max-width:540px;margin-top:26px;font-size:40px}}
+.cover .pola.combo{{left:84px;right:auto;bottom:150px;width:430px;transform:rotate(-6deg);z-index:0}}
+.cover .pola.combo.wide{{width:520px;margin-left:0}}
+.cover.phc .stamp{{right:auto;left:120px;bottom:560px}}
 .cover .pola.wide{{left:50%;right:auto;margin-left:-420px;width:840px;bottom:130px;transform:rotate(-2deg)}}
 .cover.phw .main{{padding-bottom:560px}}
 .cover.phw .sub{{position:static;width:auto;max-width:860px;margin-top:26px;font-size:42px}}
@@ -136,9 +141,15 @@ def slide_html(post, s, i, n, foto):
     extra, cls = '', t
     if t == 'cover':
         main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
-        if foto and foto.get('cut'):
+        tutte = [foto] + foto.get('altre', []) if foto else []
+        cut = next((f for f in tutte if f.get('cut')), None)
+        pol = next((f for f in tutte if not f.get('cut')), None)
+        if cut and pol:   # bottiglia scontornata + polaroid insieme in copertina
+            cls += ' ph phc'
+            extra = scontornata(cut, 'c-cover') + polaroid(pol).replace('class="pola', 'class="pola combo', 1)
+        elif cut:
             cls += ' ph'
-            extra = scontornata(foto, 'c-cover')
+            extra = scontornata(cut, 'c-cover')
         elif foto:
             cls += ' ph' + (' phw' if e_larga(foto) else '')
             extra = polaroid(foto)
@@ -179,10 +190,7 @@ async def impagina(page, post, cartella, foto):
     if foto:
         foto = prepara(foto, cartella, 'foto-1')
         foto['altre'] = [prepara(f, cartella, f'foto-{i+2}') for i, f in enumerate(foto.get('altre', []))]
-    slides = [s for s in post['slides'] if not (s['t'] == 'photo' and not foto)]
-    # con una foto vera del vino (ufficiale o Wikimedia) aggiunge una slide con la foto grande dopo la copertina
-    if foto and foto.get('fonte') in ('ufficiale', 'wikimedia') and not any(s['t'] == 'photo' for s in slides):
-        slides.insert(1, dict(t='photo', cap=post['vino'].replace('-', ' ').title(), foto=(foto.get('altre') or [None])[0]))
+    slides = [s for s in post['slides'] if s['t'] != 'photo']  # niente slide fatte solo di una foto
     n = len(slides)
     body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
     doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{SVGDEF}{body}</body></html>'
