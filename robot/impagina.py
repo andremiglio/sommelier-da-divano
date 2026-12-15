@@ -5,7 +5,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '2'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '3'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -26,7 +26,7 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .cover .main{{justify-content:flex-start;padding-top:60px}}
 .cover.ph .main{{padding-bottom:600px}}
 .cover.ph .stamp{{left:auto;right:70px;bottom:600px;font-size:104px;transform:rotate(-12deg);color:#fff;border-color:#fff;mix-blend-mode:normal;text-shadow:0 2px 8px rgba(0,0,0,.35)}}
-.cover.ph .sub{{position:absolute;left:88px;bottom:170px;width:380px;margin:0;z-index:2}}
+.cover.ph .sub{{position:absolute;left:88px;bottom:170px;width:330px;font-size:40px;margin:0;z-index:2}}
 .ill{{position:absolute;right:60px;bottom:118px;width:420px;height:540px;filter:url(#crayon)}}
 .ill svg{{width:100%;height:100%}}
 .stamp{{position:absolute;left:92px;bottom:170px;transform:rotate(-9deg);font:400 130px "Caveat Brush";border:9px solid currentColor;border-radius:24px;padding:0 34px 6px;filter:url(#crayon);z-index:3}}
