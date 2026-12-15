@@ -5,7 +5,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '3'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '4'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -32,7 +32,10 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .stamp{{position:absolute;left:92px;bottom:170px;transform:rotate(-9deg);font:400 130px "Caveat Brush";border:9px solid currentColor;border-radius:24px;padding:0 34px 6px;filter:url(#crayon);z-index:3}}
 .pola{{position:absolute;background:#fbf7f0;padding:20px 20px 64px;box-shadow:0 22px 44px -14px rgba(70,20,20,.42),0 2px 6px rgba(0,0,0,.12);z-index:1}}
 .pola img{{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.94) sepia(.05) contrast(1.02)}}
+.pola{{padding-bottom:22px}}
 .pola .cap{{font:500 38px "Caveat";color:#4a2a2a;text-align:center;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.pola .cap:empty{{display:none}}
+.pola .cred{{font:400 17px/1.3 "DM Sans";color:#7a6a66;text-align:center;margin-top:10px;max-height:46px;overflow:hidden}}
 .pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
 .cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
 .photo .pola{{left:50%;top:190px;width:760px;margin-left:-380px;transform:rotate(-2.5deg)}}
@@ -69,7 +72,9 @@ FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.
 
 
 def polaroid(foto, cap=''):
-    return f'<div class="pola"><span class="tape"></span><img src="{pathlib.Path(foto).as_uri()}"><p class="cap">{e(cap)}</p></div>'
+    cred = foto.get('credito', '') if foto.get('fonte') != 'ufficiale' else ''
+    return (f'<div class="pola"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
+            f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')
 
 
 def slide_html(post, s, i, n, foto):
@@ -79,7 +84,7 @@ def slide_html(post, s, i, n, foto):
         main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
         if foto:
             cls += ' ph'
-            extra = polaroid(foto['path'])
+            extra = polaroid(foto)
         elif s.get('ill'):
             extra = f'<div class="ill">{ill(s["ill"])}</div>'
         if s.get('stamp'):
@@ -103,7 +108,7 @@ def slide_html(post, s, i, n, foto):
         if not foto:
             return ''
         main = ''
-        extra = polaroid(foto['path'], s.get('cap', ''))
+        extra = polaroid(foto, s.get('cap', ''))
     elif t == 'cta':
         main = f'<h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
         extra = f'<img class="char" src="{A}/char-cut.png">'
@@ -114,6 +119,9 @@ def slide_html(post, s, i, n, foto):
 
 async def impagina(page, post, cartella, foto):
     slides = [s for s in post['slides'] if not (s['t'] == 'photo' and not foto)]
+    # con una foto vera del vino (ufficiale o Wikimedia) aggiunge una slide con la foto grande dopo la copertina
+    if foto and foto.get('fonte') in ('ufficiale', 'wikimedia') and not any(s['t'] == 'photo' for s in slides):
+        slides.insert(1, dict(t='photo', cap=post['vino'].replace('-', ' ').title()))
     n = len(slides)
     body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
     doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{SVGDEF}{body}</body></html>'

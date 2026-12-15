@@ -2,7 +2,10 @@
 
 1. Se il post parla di un vino preciso (colonna "vino") e in foto-ufficiali/ c'è
    un file con quel nome (es. sassicaia.jpg), usa quella: sono le foto mandate dalle cantine.
-2. Altrimenti cerca su Pixabay (licenza gratuita anche per uso commerciale) con le parole
+2. Se il post parla di un vino preciso, cerca foto vere di quel vino su Wikimedia Commons
+   (solo licenze libere) e cita autore e licenza sotto la foto. Se non ne trova, niente foto:
+   meglio il disegno che una foto non correlata.
+3. Se il post non parla di un vino preciso, cerca su Pixabay (licenza gratuita anche per uso commerciale) con le parole
    della colonna "foto_cerca", tiene solo foto verticali grandi e sceglie la più apprezzata
    che non è già stata usata.
 """
@@ -11,7 +14,8 @@ import json, os, pathlib, urllib.parse, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UFFICIALI = ROOT / 'foto-ufficiali'
 USATE = ROOT / 'uscita' / 'foto-usate.json'
-UA = {'User-Agent': 'sommelierdadivano-robot/1.0'}
+UA = {'User-Agent': 'SommelierDaDivanoBot/1.0 (+https://github.com/andremiglio/sommelier-da-divano)'}
+import html as _html, re as _re
 
 
 def _usate():
@@ -59,5 +63,51 @@ def pixabay(query, dest, key=None):
     return dict(path=str(dest), credito=f'Foto: {best["user"]} su Pixabay', fonte='pixabay', id=best['id'])
 
 
+LICENZE = ('cc0', 'public domain', 'pd', 'cc by', 'cc-by', 'fal', 'free art')
+
+
+def _testo(h):
+    return _re.sub(r'\s+', ' ', _html.unescape(_re.sub(r'<[^>]+>', '', h or ''))).strip()
+
+
+def wikimedia(soggetto, dest):
+    import unicodedata as _u
+    piatto = lambda t: ''.join(c for c in _u.normalize('NFD', t) if _u.category(c) != 'Mn')
+    q = soggetto.replace('-', ' ')
+    params = dict(action='query', format='json', generator='search', gsrsearch=f'{q} filetype:bitmap',
+                  gsrnamespace=6, gsrlimit=30, prop='imageinfo', iiprop='url|size|extmetadata', iiurlwidth=1600)
+    url = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(params)
+    data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+    parole = [piatto(w) for w in q.lower().split() if len(w) > 2]
+    cand = []
+    for pg in (data.get('query', {}).get('pages') or {}).values():
+        ii = (pg.get('imageinfo') or [{}])[0]
+        meta = ii.get('extmetadata', {})
+        lic = _testo(meta.get('LicenseShortName', {}).get('value', ''))
+        if not lic or not any(lic.lower().startswith(x) for x in LICENZE):
+            continue
+        w, h = ii.get('width', 0), ii.get('height', 0)
+        if min(w, h) < 700:
+            continue
+        titolo = piatto(pg.get('title', '').lower())
+        desc = piatto(_testo(meta.get('ImageDescription', {}).get('value', '')).lower())
+        trova_p = lambda p, t: _re.search(r'(?<![a-z])' + _re.escape(p) + r'(?![a-z])', t) is not None
+        pert = sum(2 for p in parole if trova_p(p, titolo)) + sum(1 for p in parole if trova_p(p, desc))
+        if pert == 0:
+            continue
+        punti = pert * 10 + (4 if h >= w else 0) + min(w * h / 1e6, 8)
+        autore = _testo(meta.get('Artist', {}).get('value', '')) or 'autore sconosciuto'
+        cand.append((punti, ii.get('thumburl') or ii['url'], autore[:60], lic, pg.get('title', '')))
+    if not cand:
+        return None
+    cand.sort(reverse=True)
+    _, src, autore, lic, titolo = cand[0]
+    pathlib.Path(dest).write_bytes(urllib.request.urlopen(urllib.request.Request(src, headers=UA), timeout=60).read())
+    return dict(path=str(dest), credito=f'Foto: {autore}, {lic}, via Wikimedia Commons', fonte='wikimedia', file=titolo)
+
+
 def trova(post, cartella):
-    return ufficiale(post['vino']) or pixabay(post['foto'], pathlib.Path(cartella) / 'foto.jpg')
+    dest = pathlib.Path(cartella) / 'foto.jpg'
+    if post['vino']:
+        return ufficiale(post['vino']) or wikimedia(post['vino'], dest)
+    return pixabay(post['foto'], dest)
