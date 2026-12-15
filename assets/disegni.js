@@ -106,6 +106,9 @@
     F(rc, g, 'M60 110 C120 90 170 100 200 125 V340 C170 315 120 305 60 325Z', { fill: undefined });
     F(rc, g, 'M340 110 C280 90 230 100 200 125 V340 C230 315 280 305 340 325Z', { hachureGap: 18 });
     for (let i = 0; i < 5; i++) L(rc, g, `M85 ${150 + i * 32} C120 ${140 + i * 32} 160 ${146 + i * 32} 180 ${156 + i * 32}`, { strokeWidth: 5 });
+  };
+  D.regole = (rc, g) => {
+    D.libro(rc, g);
     L(rc, g, 'M90 60 L320 360 M320 60 L90 360', { strokeWidth: 12 });
   };
   D.stelle = (rc, g) => {

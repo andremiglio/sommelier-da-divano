@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '14'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '15'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 # parole -> disegno (assets/disegni.js); vince la prima regola che trova qualcosa
@@ -15,6 +15,7 @@ REGOLE = [
     ('termometro', r'°c|temperatur|gradi'), ('botte', r'barrique|\bbotti?\b|rovere|legno'),
     ('mare', r'\bmare\b|fondal|sott.acqua|relitt|onde|portofino'), ('sassi', r'sass|pietr|terreno'),
     ('anelli', r'matrimoni|sposa|nozze'),
+    ('regole', r'rott\w* le regol|fuori dalle regol|infrang|contro le regol'),
     ('libro', r'regol|denominazion|\bdoc\b|disciplinar'), ('lente', r'etichett|lettere|codic'),
     ('stelle', r'stell|bollicin|brindis'), ('medaglia', r'critic|premi|leggend|mito\b'),
     ('corona', r'lusso|maison|\bre\b|regina|prestig'), ('prezzo', r'prezz|€|spend|\beuro\b'),
