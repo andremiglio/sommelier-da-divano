@@ -13,7 +13,7 @@ import asyncio, datetime as dt, json, os, pathlib, shutil, sys, urllib.request
 from playwright.async_api import async_playwright
 from .piano import leggi
 from .foto import trova
-from .impagina import impagina
+from .impagina import impagina, STILE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'uscita'
@@ -44,7 +44,7 @@ async def main():
                 continue
             cartella = OUT / post['data']
             man = cartella / 'manifest.json'
-            if man.exists() and json.loads(man.read_text()).get('firma') == post['firma']:
+            if man.exists() and json.loads(man.read_text()).get('firma') == post['firma'] + STILE:
                 saltati.append(post['data']); continue          # già pronto e non modificato
             if cartella.exists():
                 shutil.rmtree(cartella)
@@ -55,7 +55,7 @@ async def main():
                 foto = None; errori.append(f'{post["data"]}: ricerca foto fallita ({ex})')
             files = await impagina(page, post, cartella, foto)
             caption = post['caption'] + (f'\n\n📷 {foto["credito"]}' if foto else '')
-            manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'],
+            manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'] + STILE,
                             caption=caption, foto=foto and {k: v for k, v in foto.items() if k != 'path'},
                             immagini=[f'{base}/{post["data"]}/{f}' for f in files])
             man.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
