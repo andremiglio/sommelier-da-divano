@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '9'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '10'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -43,8 +43,8 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .cut{{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center}}
 .cut img{{display:block;max-width:100%;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(70,20,20,.32)) drop-shadow(0 4px 4px rgba(0,0,0,.18))}}
 .cut .cred{{font:400 18px/1.3 "DM Sans";color:#7a5a5a;margin-top:14px;text-align:center;max-width:420px}}
-.cut.c-cover{{right:70px;bottom:120px;width:420px;height:760px;justify-content:flex-end}}
-.cut.c-cover img{{max-height:740px;transform:rotate(4deg)}}
+.cut.c-cover{{right:60px;bottom:110px;width:460px;height:860px;justify-content:flex-end}}
+.cut.c-cover img{{max-height:820px;transform:rotate(4deg)}}
 .cut.c-photo{{left:50%;top:170px;margin-left:-300px;width:600px;height:1040px;justify-content:flex-end}}
 .cut.c-photo img{{max-height:960px}}
 .cover .pola.wide{{left:50%;right:auto;margin-left:-420px;width:840px;bottom:130px;transform:rotate(-2deg)}}
@@ -100,14 +100,9 @@ def prepara(foto, cartella, nome):
         return foto
     if bianco:
         from PIL import ImageDraw
-        sfondo = (255, 0, 255, 0)
         for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-            ImageDraw.floodfill(im, p, sfondo, thresh=26)
-        px = im.load()
-        for y in range(h):
-            for x in range(w):
-                if px[x, y] == sfondo:
-                    px[x, y] = (255, 255, 255, 0)
+            if im.getpixel(p)[3] > 0:
+                ImageDraw.floodfill(im, p, (255, 255, 255, 0), thresh=26)
     box = im.getbbox()
     if box:
         im = im.crop(box)
