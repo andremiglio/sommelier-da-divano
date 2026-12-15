@@ -80,26 +80,30 @@ def wikimedia(soggetto, dest):
     data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
     parole = [piatto(w) for w in q.lower().split() if len(w) > 2]
     cand = []
-    for pg in (data.get('query', {}).get('pages') or {}).values():
+    pages = list((data.get('query', {}).get('pages') or {}).values())
+    diag = dict(risultati=len(pages), scartate_licenza=0, scartate_piccole=0, non_pertinenti=0, esempi=[])
+    for pg in pages:
         ii = (pg.get('imageinfo') or [{}])[0]
         meta = ii.get('extmetadata', {})
         lic = _testo(meta.get('LicenseShortName', {}).get('value', ''))
+        diag['esempi'].append(f"{pg.get('title','')[:50]} | {lic} | {ii.get('width')}x{ii.get('height')}")
         if not lic or not any(lic.lower().startswith(x) for x in LICENZE):
-            continue
+            diag['scartate_licenza'] += 1; continue
         w, h = ii.get('width', 0), ii.get('height', 0)
         if min(w, h) < 700:
-            continue
+            diag['scartate_piccole'] += 1; continue
         titolo = piatto(pg.get('title', '').lower())
         desc = piatto(_testo(meta.get('ImageDescription', {}).get('value', '')).lower())
         trova_p = lambda p, t: _re.search(r'(?<![a-z])' + _re.escape(p) + r'(?![a-z])', t) is not None
         pert = sum(2 for p in parole if trova_p(p, titolo)) + sum(1 for p in parole if trova_p(p, desc))
         if pert == 0:
-            continue
+            diag['non_pertinenti'] += 1; continue
         punti = pert * 10 + (4 if h >= w else 0) + min(w * h / 1e6, 8)
         autore = _testo(meta.get('Artist', {}).get('value', '')) or 'autore sconosciuto'
         cand.append((punti, ii.get('thumburl') or ii['url'], autore[:60], lic, pg.get('title', '')))
     if not cand:
-        return None
+        diag['esempi'] = diag['esempi'][:6]
+        raise LookupError(f'nessuna foto libera di "{soggetto}" su Wikimedia: {json.dumps(diag, ensure_ascii=False)} {str(data)[:200] if not pages else ""}')
     cand.sort(reverse=True)
     _, src, autore, lic, titolo = cand[0]
     pathlib.Path(dest).write_bytes(urllib.request.urlopen(urllib.request.Request(src, headers=UA), timeout=60).read())
