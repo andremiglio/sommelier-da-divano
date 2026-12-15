@@ -43,7 +43,12 @@ async def main():
             if post['stato'] != 'approvato' or not (oggi <= giorno <= fino):
                 continue
             cartella = OUT / post['data']
-            post['vino_ufficiale'] = bool(ufficiale(post['vino']))
+            uff = ufficiale(post['vino'])
+            post['vino_ufficiale'] = bool(uff)
+            if uff:  # se cambiano le foto autorizzate di quel vino, il carosello va rifatto
+                import hashlib
+                files = [uff] + uff.get('altre', [])
+                post['firma'] += hashlib.sha1('|'.join(f"{f['path']}:{os.path.getsize(f['path'])}:{f['credito']}" for f in files).encode()).hexdigest()[:6]
             man = cartella / 'manifest.json'
             if man.exists() and json.loads(man.read_text()).get('firma') == post['firma'] + STILE:
                 saltati.append(post['data']); continue          # già pronto e non modificato
