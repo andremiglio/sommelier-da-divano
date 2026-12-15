@@ -2,7 +2,7 @@
   "data": "2026-12-21",
   "ora": "18:30",
   "riga": 2,
-  "firma": "a72c00d6065817",
+  "firma": "a72c00d6065818",
   "caption": "«Il rosso va servito a temperatura ambiente.» Lo diceva il nonno, e aveva ragione: la sua cantina stava a 15-17 °C. Il tuo salotto no 🛋️\n\nLa regola giusta:\n🍷 Rossi giovani e leggeri: 14-16 °C\n🍷 Rossi di medio corpo: 16-18 °C\n🍷 Rossi corposi e invecchiati: 18-20 °C\n\nScorri fino al trucco da divano e dimmi: tu come lo servi?\n\n#vino #vinorosso #sommelier #mitidelvino #winelover #vinoitaliano #imparareilvino",
   "foto": {
     "credito": "Foto: pau_noia0 su Pixabay",
@@ -18,5 +18,31 @@
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/04.jpg",
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/05.jpg",
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/06.jpg"
+  ],
+  "files": [
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/01.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/02.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/03.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/04.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/05.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-21/06.jpg"
+    }
   ]
 }
