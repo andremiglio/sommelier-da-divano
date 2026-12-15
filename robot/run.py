@@ -51,7 +51,8 @@ async def main():
             vecchia = None
             if man.exists() and (cartella / 'foto.jpg').exists():
                 fv = json.loads(man.read_text()).get('foto') or {}
-                if fv.get('fonte') == 'pixabay' and fv.get('cerca') == post['foto'] and not post['vino']:
+                if ((fv.get('fonte') == 'pixabay' and fv.get('cerca') == post['foto'] and not post['vino']) or
+                        (fv.get('fonte') == 'wikimedia' and fv.get('vino') == post['vino'] and not post['vino_ufficiale'])):
                     vecchia = (fv, (cartella / 'foto.jpg').read_bytes())
             if cartella.exists():
                 shutil.rmtree(cartella)

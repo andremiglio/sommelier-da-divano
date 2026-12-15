@@ -77,7 +77,12 @@ def wikimedia(soggetto, dest):
     params = dict(action='query', format='json', generator='search', gsrsearch=f'{q} filetype:bitmap',
                   gsrnamespace=6, gsrlimit=30, prop='imageinfo', iiprop='url|size|extmetadata', iiurlwidth=1600)
     url = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(params)
-    data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+    import time
+    for tentativo in range(4):  # la ricerca di Wikimedia a volte risponde "troppo occupata": riprova con calma
+        data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+        if 'too-busy' not in str(data.get('error', {}).get('code', '')):
+            break
+        time.sleep(15 * (tentativo + 1))
     parole = [piatto(w) for w in q.lower().split() if len(w) > 2]
     cand = []
     pages = list((data.get('query', {}).get('pages') or {}).values())
@@ -107,7 +112,7 @@ def wikimedia(soggetto, dest):
     cand.sort(reverse=True)
     _, src, autore, lic, titolo = cand[0]
     pathlib.Path(dest).write_bytes(urllib.request.urlopen(urllib.request.Request(src, headers=UA), timeout=60).read())
-    return dict(path=str(dest), credito=f'Foto: {autore}, {lic}, via Wikimedia Commons', fonte='wikimedia', file=titolo)
+    return dict(path=str(dest), credito=f'Foto: {autore}, {lic}, via Wikimedia Commons', fonte='wikimedia', file=titolo, vino=soggetto)
 
 
 def trova(post, cartella):
