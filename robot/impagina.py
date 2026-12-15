@@ -24,6 +24,7 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .sub{{font-size:44px;line-height:1.3;opacity:.8;margin-top:30px;max-width:540px}}
 .cover .main{{justify-content:flex-start;padding-top:60px}}
 .cover.ph .main{{padding-bottom:600px}}
+.cover.ph .stamp{{left:auto;right:330px;bottom:250px;font-size:110px;transform:rotate(-12deg)}}
 .cover.ph .sub{{position:absolute;left:88px;bottom:170px;width:410px;margin:0;z-index:2}}
 .ill{{position:absolute;right:60px;bottom:118px;width:420px;height:540px;filter:url(#crayon)}}
 .ill svg{{width:100%;height:100%}}

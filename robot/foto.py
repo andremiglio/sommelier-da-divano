@@ -47,6 +47,11 @@ def pixabay(query, dest, key=None):
     hits = [h for h in data.get('hits', []) if str(h['id']) not in _usate()]
     if not hits:
         return None
+    # prima la pertinenza: quante parole della ricerca compaiono nei tag della foto
+    parole = [w for w in query.lower().split() if len(w) > 2]
+    match = lambda h: sum(1 for w in parole if w in h.get('tags', '').lower())
+    top = max(match(h) for h in hits)
+    hits = [h for h in hits if match(h) == top]
     best = max(hits, key=lambda h: h.get('likes', 0) * 3 + h.get('downloads', 0) / 50 + h.get('collections', 0))
     img = urllib.request.urlopen(urllib.request.Request(best['largeImageURL'], headers=UA), timeout=60).read()
     pathlib.Path(dest).write_bytes(img)
