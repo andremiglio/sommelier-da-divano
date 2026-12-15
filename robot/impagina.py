@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '17'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '18'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 # parole -> illustrazione. Le illustrazioni sono in assets/illustrazioni (PNG trasparenti);

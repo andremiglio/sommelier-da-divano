@@ -79,6 +79,8 @@ async def main():
             manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'] + STILE,
                             caption=caption, foto=foto and {k: v for k, v in foto.items() if k != 'path'},
                             immagini=[f'{base}/{post["data"]}/{f}' for f in files])
+            # formato pronto per il modulo Instagram di Make (carosello: 2-10 foto)
+            manifest['files'] = [dict(media_type='IMAGE', image_url=u) for u in manifest['immagini'][:10]]
             man.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
             fatti.append(post['data'])
         await browser.close()
