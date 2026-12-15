@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '11'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '12'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -36,6 +36,7 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .pola{{padding-bottom:22px}}
 .pola .cap{{font:500 38px "Caveat";color:#4a2a2a;text-align:center;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .pola .cap:empty{{display:none}}
+.pola .cred:empty,.cut .cred:empty{{display:none}}
 .pola .cred{{font:400 17px/1.3 "DM Sans";color:#7a6a66;text-align:center;margin-top:10px;max-height:46px;overflow:hidden}}
 .pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
 .cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
@@ -125,12 +126,12 @@ def e_larga(foto):
 
 
 def scontornata(foto, dove):
-    cred = foto.get('credito', '')
+    cred = ''  # nessuna fonte sulle immagini
     return f'<div class="cut {dove}"><img src="{pathlib.Path(foto["path"]).as_uri()}"><p class="cred">{e(cred)}</p></div>'
 
 
 def polaroid(foto, cap=''):
-    cred = foto.get('credito', '')
+    cred = ''  # nessuna fonte sulle immagini
     larga = ' wide' if e_larga(foto) else ''
     return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
             f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')
