@@ -32,14 +32,29 @@ def _segna(pid):
 
 
 def ufficiale(vino):
+    """Tutte le foto autorizzate di quel vino: vino.png, vino-2.jpg, vino-3.png …, in quest'ordine."""
     if not vino:
         return None
-    for f in sorted(UFFICIALI.glob('*')):
-        if f.stem.lower() == vino and f.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
-            nota = f.with_suffix('.txt')
-            cred = nota.read_text(encoding='utf-8').strip() if nota.exists() else ''
-            return dict(path=str(f), credito=cred, fonte='ufficiale')
-    return None
+    trovate = []
+    for f in UFFICIALI.glob('*'):
+        if f.suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp'):
+            continue
+        stem = f.stem.lower()
+        if stem == vino:
+            ordine = 1
+        elif stem.startswith(vino + '-') and stem[len(vino) + 1:].isdigit():
+            ordine = int(stem[len(vino) + 1:])
+        else:
+            continue
+        nota = f.with_suffix('.txt')
+        cred = nota.read_text(encoding='utf-8').strip() if nota.exists() else ''
+        trovate.append((ordine, dict(path=str(f), credito=cred, fonte='ufficiale')))
+    if not trovate:
+        return None
+    trovate.sort(key=lambda x: x[0])
+    prima = trovate[0][1]
+    prima['altre'] = [t[1] for t in trovate[1:]]
+    return prima
 
 
 def pixabay(query, dest, key=None):

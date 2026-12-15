@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '8'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '9'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -40,6 +40,13 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
 .cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
 .pola.wide img{{aspect-ratio:4/3}}
+.cut{{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center}}
+.cut img{{display:block;max-width:100%;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(70,20,20,.32)) drop-shadow(0 4px 4px rgba(0,0,0,.18))}}
+.cut .cred{{font:400 18px/1.3 "DM Sans";color:#7a5a5a;margin-top:14px;text-align:center;max-width:420px}}
+.cut.c-cover{{right:70px;bottom:120px;width:420px;height:760px;justify-content:flex-end}}
+.cut.c-cover img{{max-height:740px;transform:rotate(4deg)}}
+.cut.c-photo{{left:50%;top:170px;margin-left:-300px;width:600px;height:1040px;justify-content:flex-end}}
+.cut.c-photo img{{max-height:960px}}
 .cover .pola.wide{{left:50%;right:auto;margin-left:-420px;width:840px;bottom:130px;transform:rotate(-2deg)}}
 .cover.phw .main{{padding-bottom:560px}}
 .cover.phw .sub{{position:static;width:auto;max-width:860px;margin-top:26px;font-size:42px}}
@@ -78,12 +85,48 @@ FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.
     const b = s.querySelector('.main .body'); if (b && g > 18) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * 0.97) + 'px'; } } }'''
 
 
+def prepara(foto, cartella, nome):
+    """Se la foto è un PNG trasparente, o un prodotto su fondo bianco, la rende scontornata."""
+    try:
+        im = Image.open(foto['path'])
+    except Exception:
+        return foto
+    im = im.convert('RGBA')
+    w, h = im.size
+    angoli = [im.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
+    trasparente = sum(1 for c in angoli if c[3] < 30) >= 3
+    bianco = all(c[3] > 200 and min(c[:3]) > 238 for c in angoli)
+    if not (trasparente or bianco):
+        return foto
+    if bianco:
+        from PIL import ImageDraw
+        sfondo = (255, 0, 255, 0)
+        for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+            ImageDraw.floodfill(im, p, sfondo, thresh=26)
+        px = im.load()
+        for y in range(h):
+            for x in range(w):
+                if px[x, y] == sfondo:
+                    px[x, y] = (255, 255, 255, 0)
+    box = im.getbbox()
+    if box:
+        im = im.crop(box)
+    out = pathlib.Path(cartella) / f'_{nome}.png'
+    im.save(out)
+    return dict(foto, path=str(out), cut=True)
+
+
 def e_larga(foto):
     try:
         w, h = Image.open(foto['path']).size
         return w > h * 1.15
     except Exception:
         return False
+
+
+def scontornata(foto, dove):
+    cred = foto.get('credito', '')
+    return f'<div class="cut {dove}"><img src="{pathlib.Path(foto["path"]).as_uri()}"><p class="cred">{e(cred)}</p></div>'
 
 
 def polaroid(foto, cap=''):
@@ -98,7 +141,10 @@ def slide_html(post, s, i, n, foto):
     extra, cls = '', t
     if t == 'cover':
         main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
-        if foto:
+        if foto and foto.get('cut'):
+            cls += ' ph'
+            extra = scontornata(foto, 'c-cover')
+        elif foto:
             cls += ' ph' + (' phw' if e_larga(foto) else '')
             extra = polaroid(foto)
         elif s.get('ill'):
@@ -124,7 +170,8 @@ def slide_html(post, s, i, n, foto):
         if not foto:
             return ''
         main = ''
-        extra = polaroid(foto, s.get('cap', ''))
+        f2 = s.get('foto') or foto
+        extra = scontornata(f2, 'c-photo') if f2.get('cut') else polaroid(f2, s.get('cap', ''))
     elif t == 'cta':
         main = f'<h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
         extra = f'<img class="char" src="{A}/char-cut.png">'
@@ -134,10 +181,13 @@ def slide_html(post, s, i, n, foto):
 
 
 async def impagina(page, post, cartella, foto):
+    if foto:
+        foto = prepara(foto, cartella, 'foto-1')
+        foto['altre'] = [prepara(f, cartella, f'foto-{i+2}') for i, f in enumerate(foto.get('altre', []))]
     slides = [s for s in post['slides'] if not (s['t'] == 'photo' and not foto)]
     # con una foto vera del vino (ufficiale o Wikimedia) aggiunge una slide con la foto grande dopo la copertina
     if foto and foto.get('fonte') in ('ufficiale', 'wikimedia') and not any(s['t'] == 'photo' for s in slides):
-        slides.insert(1, dict(t='photo', cap=post['vino'].replace('-', ' ').title()))
+        slides.insert(1, dict(t='photo', cap=post['vino'].replace('-', ' ').title(), foto=(foto.get('altre') or [None])[0]))
     n = len(slides)
     body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
     doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{SVGDEF}{body}</body></html>'
