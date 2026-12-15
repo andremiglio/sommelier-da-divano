@@ -1,0 +1,131 @@
+"""Impagina i caroselli nello stile del logo: carta crema, pastello bordeaux, polaroid per le foto."""
+import html, pathlib
+from .disegni import ill
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+A = (ROOT / 'assets').as_uri()
+HANDLE = '@sommelierdadivano'
+e = lambda s: html.escape(s or '', quote=False)
+
+CSS = f'''
+@font-face{{font-family:"Caveat Brush";src:url({A}/fonts/caveatbrush.ttf)}}
+@font-face{{font-family:"Caveat";src:url({A}/fonts/caveat.ttf);font-weight:400 700}}
+@font-face{{font-family:"DM Sans";src:url({A}/fonts/dmsans.ttf);font-weight:100 1000}}
+*{{box-sizing:border-box;margin:0}}
+body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
+.s{{width:1080px;height:1350px;display:flex;flex-direction:column;padding:80px 88px 66px;background:url({A}/paper.jpg) center/cover;color:var(--ink);position:relative;overflow:hidden}}
+.s.inv{{background-image:url({A}/paper-ink.jpg);color:var(--paper)}}
+.top{{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}}
+.pill{{font:400 42px "Caveat Brush";border:4px solid currentColor;border-radius:999px;padding:4px 30px 8px;filter:url(#crayon)}}
+.main{{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;padding:20px 0;position:relative;z-index:2}}
+.ft{{display:flex;justify-content:space-between;align-items:center;font:400 40px "Caveat Brush";opacity:.85;position:relative;z-index:2}}
+.hand{{font-family:"Caveat Brush";font-weight:400;filter:url(#crayon)}}
+.title{{font-size:158px;line-height:.92}}
+.sub{{font-size:44px;line-height:1.3;opacity:.8;margin-top:30px;max-width:540px}}
+.cover .main{{justify-content:flex-start;padding-top:60px}}
+.cover.ph .main{{padding-bottom:600px}}
+.cover.ph .sub{{position:absolute;left:88px;bottom:170px;width:410px;margin:0;z-index:2}}
+.ill{{position:absolute;right:60px;bottom:118px;width:420px;height:540px;filter:url(#crayon)}}
+.ill svg{{width:100%;height:100%}}
+.stamp{{position:absolute;left:92px;bottom:170px;transform:rotate(-9deg);font:400 130px "Caveat Brush";border:9px solid currentColor;border-radius:24px;padding:0 34px 6px;filter:url(#crayon);z-index:3}}
+.pola{{position:absolute;background:#fbf7f0;padding:20px 20px 64px;box-shadow:0 22px 44px -14px rgba(70,20,20,.42),0 2px 6px rgba(0,0,0,.12);z-index:1}}
+.pola img{{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.94) sepia(.05) contrast(1.02)}}
+.pola .cap{{font:500 38px "Caveat";color:#4a2a2a;text-align:center;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
+.cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
+.photo .pola{{left:50%;top:190px;width:760px;margin-left:-380px;transform:rotate(-2.5deg)}}
+.photo .main{{visibility:hidden}}
+.kick{{font:700 50px "Caveat";margin-bottom:10px;opacity:.9}}
+.big{{font-size:124px;line-height:.98}}
+.body{{font-size:45px;line-height:1.42;margin-top:36px;opacity:.9;max-width:870px}}
+.num{{font-size:330px;line-height:.85}}
+.rows{{margin-top:40px;display:grid;gap:6px}}
+.row{{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:30px;padding:26px 4px;font-size:42px;line-height:1.2}}
+.row::after{{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:currentColor;opacity:.45;border-radius:3px;filter:url(#crayon)}}
+.row b{{font:400 62px "Caveat Brush";white-space:nowrap;filter:url(#crayon)}}
+.row.k b{{order:-1;min-width:120px}}
+.row.k span{{flex:1}}
+.qn{{font:700 50px "Caveat";opacity:.85;margin-bottom:6px}}
+.opt{{display:flex;align-items:center;gap:30px;padding:24px 6px;font-size:48px;margin-top:10px}}
+.opt i{{font:400 54px "Caveat Brush";font-style:normal;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:5px solid currentColor;flex:none;filter:url(#crayon)}}
+.char{{position:absolute;right:50px;bottom:150px;width:600px}}
+.cta .main{{justify-content:flex-start;padding-top:70px}}
+.cta .body{{max-width:820px}}
+.follow{{margin-top:34px;font:700 52px "Caveat"}}
+'''
+
+SVGDEF = '''<svg width="0" height="0" style="position:absolute"><filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="g"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.72" result="gm"/>
+<feComposite in="d" in2="gm" operator="in"/></filter></svg>'''
+
+FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.querySelector('.main'); const f = s.querySelector('[data-fit]'); if (!f) continue;
+  let g = 0; while (m.scrollHeight > m.clientHeight + 1 && g++ < 70) { f.style.fontSize = (parseFloat(getComputedStyle(f).fontSize) * 0.95) + 'px';
+    const b = s.querySelector('.main .body'); if (b && g > 18) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * 0.97) + 'px'; } } }'''
+
+
+def polaroid(foto, cap=''):
+    return f'<div class="pola"><span class="tape"></span><img src="{pathlib.Path(foto).as_uri()}"><p class="cap">{e(cap)}</p></div>'
+
+
+def slide_html(post, s, i, n, foto):
+    t = s['t']
+    extra, cls = '', t
+    if t == 'cover':
+        main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
+        if foto:
+            cls += ' ph'
+            extra = polaroid(foto['path'])
+        elif s.get('ill'):
+            extra = f'<div class="ill">{ill(s["ill"])}</div>'
+        if s.get('stamp'):
+            extra += f'<div class="stamp">{e(s["stamp"])}</div>'
+    elif t == 'text':
+        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p>'
+    elif t == 'big':
+        cls += ' inv'
+        main = f'<p class="kick">{e(s["kick"])}</p><p class="hand num" data-fit>{e(s["num"])}</p><p class="body">{e(s["body"])}</p>'
+    elif t == 'list':
+        k = all(len(a) <= 3 for a, _ in s['rows'])
+        rows = ''.join((f'<div class="row k"><b>{e(a)}</b><span>{e(b)}</span></div>' if k else f'<div class="row"><span>{e(a)}</span><b>{e(b)}</b></div>') for a, b in s['rows'])
+        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{e(s["big"])}</h2><div class="rows">{rows}</div>'
+    elif t == 'quiz':
+        opts = ''.join(f'<div class="opt"><i>{l}</i>{e(o)}</div>' for l, o in zip('AB', s['opts']))
+        main = f'<p class="qn">Domanda {e(s["n"])}</p><h2 class="hand big" data-fit>{e(s["q"])}</h2>{opts}'
+    elif t == 'answers':
+        rows = ''.join(f'<div class="row k"><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in s['rows'])
+        main = f'<p class="kick">Le risposte</p><h2 class="hand big" data-fit>Com’è andata?</h2><div class="rows">{rows}</div><p class="body">{e(s["body"])}</p>'
+    elif t == 'photo':
+        if not foto:
+            return ''
+        main = ''
+        extra = polaroid(foto['path'], s.get('cap', ''))
+    elif t == 'cta':
+        main = f'<h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
+        extra = f'<img class="char" src="{A}/char-cut.png">'
+    go = ' →' if i < n else ''
+    return (f'<section class="s {cls}"><div class="top"><span class="pill">{e(post["rub"])}</span></div>'
+            f'<div class="main">{main}</div><div class="ft"><span>{HANDLE}</span><span>{i}/{n}{go}</span></div>{extra}</section>')
+
+
+async def impagina(page, post, cartella, foto):
+    slides = [s for s in post['slides'] if not (s['t'] == 'photo' and not foto)]
+    n = len(slides)
+    body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
+    doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{SVGDEF}{body}</body></html>'
+    p = pathlib.Path(cartella) / 'pagina.html'
+    p.write_text(doc)
+    await page.goto(p.as_uri())
+    await page.evaluate('document.fonts.ready')
+    await page.wait_for_load_state('networkidle')
+    await page.wait_for_timeout(200)
+    await page.evaluate(FIT)
+    files = []
+    for i, el in enumerate(await page.query_selector_all('.s')):
+        f = pathlib.Path(cartella) / f'{i+1:02d}.jpg'
+        await el.screenshot(path=str(f), type='jpeg', quality=92)
+        files.append(f.name)
+    p.unlink()
+    return files

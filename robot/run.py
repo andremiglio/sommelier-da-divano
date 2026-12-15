@@ -1,0 +1,79 @@
+"""Il robot: legge il foglio, prepara i caroselli dei prossimi giorni e scrive un manifest per Make.
+
+Uso:  python -m robot.run                  (legge il foglio da SHEET_CSV_URL)
+      python -m robot.run piano.csv        (legge un file locale, per le prove)
+
+Variabili d'ambiente:
+  SHEET_CSV_URL  link "Pubblica sul web → CSV" del Google Sheet
+  PIXABAY_KEY    chiave API di Pixabay
+  PUBLIC_BASE    indirizzo pubblico della cartella uscita/ (es. https://raw.githubusercontent.com/<utente>/<repo>/main/uscita)
+  GIORNI         quanti giorni in avanti preparare (predefinito 7)
+"""
+import asyncio, datetime as dt, json, os, pathlib, shutil, sys, urllib.request
+from playwright.async_api import async_playwright
+from .piano import leggi
+from .foto import trova
+from .impagina import impagina
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'uscita'
+
+
+def carica_csv():
+    if len(sys.argv) > 1:
+        return pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
+    url = os.environ['SHEET_CSV_URL']
+    return urllib.request.urlopen(url, timeout=30).read().decode('utf-8')
+
+
+async def main():
+    posts, errori = leggi(carica_csv())
+    oggi = dt.date.today()
+    fino = oggi + dt.timedelta(days=int(os.environ.get('GIORNI', '7')))
+    base = os.environ.get('PUBLIC_BASE', '').rstrip('/')
+    fatti, saltati = [], []
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        page = await browser.new_page(viewport={'width': 1080, 'height': 1350})
+        for post in posts:
+            try:
+                giorno = dt.date.fromisoformat(post['data'])
+            except ValueError:
+                errori.append(f'Riga {post["riga"]}: data "{post["data"]}" non valida (usa AAAA-MM-GG)'); continue
+            if post['stato'] != 'approvato' or not (oggi <= giorno <= fino):
+                continue
+            cartella = OUT / post['data']
+            man = cartella / 'manifest.json'
+            if man.exists() and json.loads(man.read_text()).get('firma') == post['firma']:
+                saltati.append(post['data']); continue          # già pronto e non modificato
+            if cartella.exists():
+                shutil.rmtree(cartella)
+            cartella.mkdir(parents=True)
+            try:
+                foto = trova(post, cartella)
+            except Exception as ex:
+                foto = None; errori.append(f'{post["data"]}: ricerca foto fallita ({ex})')
+            files = await impagina(page, post, cartella, foto)
+            caption = post['caption'] + (f'\n\n📷 {foto["credito"]}' if foto else '')
+            manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'],
+                            caption=caption, foto=foto and {k: v for k, v in foto.items() if k != 'path'},
+                            immagini=[f'{base}/{post["data"]}/{f}' for f in files])
+            man.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
+            fatti.append(post['data'])
+        await browser.close()
+    # pulizia: tiene solo le ultime due settimane di caroselli già pubblicati
+    for d in OUT.glob('20*-*-*'):
+        try:
+            if dt.date.fromisoformat(d.name) < oggi - dt.timedelta(days=14):
+                shutil.rmtree(d)
+        except ValueError:
+            pass
+    (OUT / 'ultimo-giro.json').write_text(json.dumps(dict(quando=dt.datetime.now().isoformat(timespec='minutes'),
+                                                           preparati=fatti, gia_pronti=saltati, errori=errori), ensure_ascii=False, indent=2))
+    print('Preparati:', fatti or 'nessuno'); print('Già pronti:', saltati or 'nessuno')
+    for x in errori:
+        print('ATTENZIONE:', x)
+
+
+if __name__ == '__main__':
+    asyncio.run(main())

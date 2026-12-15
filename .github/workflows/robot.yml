@@ -1,0 +1,42 @@
+name: Robot caroselli
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # ogni notte alle 03:30 ora italiana
+  workflow_dispatch:        # e quando lo lanci a mano da GitHub
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot
+  cancel-in-progress: false
+
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installa il necessario
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Prepara i caroselli dei prossimi giorni
+        env:
+          SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          PUBLIC_BASE: https://raw.githubusercontent.com/${{ github.repository }}/main/uscita
+          TZ: Europe/Rome
+        run: python -m robot.run
+      - name: Salva il lavoro
+        run: |
+          git config user.name "robot sommelierdadivano"
+          git config user.email "robot@users.noreply.github.com"
+          git add -A uscita
+          git diff --cached --quiet || git commit -m "Caroselli pronti $(date +%F)"
+          git push
