@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '6'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '7'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 CSS = f'''
@@ -40,7 +40,10 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .pola .tape{{position:absolute;width:170px;height:52px;top:-24px;left:50%;margin-left:-85px;background:rgba(236,222,186,.8);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}}
 .cover .pola{{right:66px;bottom:120px;width:500px;transform:rotate(4deg)}}
 .pola.wide img{{aspect-ratio:4/3}}
-.cover .pola.wide{{width:600px;bottom:150px}}
+.cover .pola.wide{{left:50%;right:auto;margin-left:-420px;width:840px;bottom:130px;transform:rotate(-2deg)}}
+.cover.phw .main{{padding-bottom:560px}}
+.cover.phw .sub{{position:static;width:auto;max-width:860px;margin-top:26px;font-size:42px}}
+.cover.phw .stamp{{right:120px;bottom:500px}}
 .photo .pola.wide{{width:900px;margin-left:-450px;top:290px}}
 .photo .pola{{left:50%;top:190px;width:760px;margin-left:-380px;transform:rotate(-2.5deg)}}
 .photo .main{{visibility:hidden}}
@@ -75,13 +78,17 @@ FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.
     const b = s.querySelector('.main .body'); if (b && g > 18) b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * 0.97) + 'px'; } } }'''
 
 
-def polaroid(foto, cap=''):
-    cred = foto.get('credito', '') if foto.get('fonte') != 'ufficiale' else ''
+def e_larga(foto):
     try:
         w, h = Image.open(foto['path']).size
+        return w > h * 1.15
     except Exception:
-        w, h = 4, 5
-    larga = ' wide' if w > h * 1.15 else ''
+        return False
+
+
+def polaroid(foto, cap=''):
+    cred = foto.get('credito', '') if foto.get('fonte') != 'ufficiale' else ''
+    larga = ' wide' if e_larga(foto) else ''
     return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
             f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')
 
@@ -92,7 +99,7 @@ def slide_html(post, s, i, n, foto):
     if t == 'cover':
         main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
         if foto:
-            cls += ' ph'
+            cls += ' ph' + (' phw' if e_larga(foto) else '')
             extra = polaroid(foto)
         elif s.get('ill'):
             extra = f'<div class="ill">{ill(s["ill"])}</div>'
