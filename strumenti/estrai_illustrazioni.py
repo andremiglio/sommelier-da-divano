@@ -1,6 +1,6 @@
 import cv2, numpy as np, json, os
 from PIL import Image
-K = {'1-oggetti': 31, '2-degustazione': 31, '3-territorio': 31, '4-cultura': 13, '5-personaggio': 9}
+K = {'1-oggetti': 31, '2-degustazione': 31, '3-territorio': 31, '4-cultura': 13, '5-personaggio': 9, '6-mancanti': 51}
 NOMI = {
  '1-oggetti': 'calice cavatappi grappolo botte colline bottiglia decanter brindisi formaggio libro-aperto foglia macchia tappo mano-calice personaggio-divano'.split(),
  '2-degustazione': 'tannini aromi profumi colore degustazione struttura _scintille _label acidita corpo persistenza'.split(),

@@ -243,5 +243,40 @@
   "foglio": "5-personaggio",
   "w": 484,
   "h": 286
+ },
+ "frigo": {
+  "foglio": "6-mancanti",
+  "w": 336,
+  "h": 456
+ },
+ "mare": {
+  "foglio": "6-mancanti",
+  "w": 371,
+  "h": 370
+ },
+ "abbazia": {
+  "foglio": "6-mancanti",
+  "w": 399,
+  "h": 385
+ },
+ "anelli": {
+  "foglio": "6-mancanti",
+  "w": 323,
+  "h": 365
+ },
+ "calendario": {
+  "foglio": "6-mancanti",
+  "w": 482,
+  "h": 375
+ },
+ "termometro": {
+  "foglio": "6-mancanti",
+  "w": 336,
+  "h": 401
+ },
+ "prezzo": {
+  "foglio": "6-mancanti",
+  "w": 465,
+  "h": 410
  }
 }

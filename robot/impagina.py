@@ -6,15 +6,15 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '16'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '17'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 # parole -> illustrazione. Le illustrazioni sono in assets/illustrazioni (PNG trasparenti);
 # i nomi con "rd:" sono gli schizzi di riserva disegnati dal codice (assets/disegni.js).
 ILL = ROOT / 'assets' / 'illustrazioni'
 REGOLE = [
-    ('rd:frigo', r'frigo|ghiacci'), ('rd:abbazia', r'monac|abbazia|benedettin'), ('rd:mare', r'\bmare\b|fondal|sott.acqua|relitt|portofino'),
-    ('rd:anelli', r'matrimoni|nozze'), ('rd:termometro', r'°c|temperatur|gradi'),
+    ('frigo', r'frigo|ghiacci'), ('abbazia', r'monac|abbazia|benedettin'), ('mare', r'\bmare\b|fondal|sott.acqua|relitt|portofino'),
+    ('anelli', r'matrimoni|nozze'), ('termometro', r'°c|temperatur|gradi'),
     ('cantina', r'cantin'), ('botti', r'barrique|\bbotti\b|rovere|legno|affina'), ('botte', r'\bbotte\b'),
     ('decanter', r'decant|ossigen|respir'), ('cavatappi', r'cavatapp|stapp'), ('tappo', r'\btapp|sughero'),
     ('tannini', r'tannin|astringen'), ('acidita', r'acidit'), ('aromi', r'\baromi|\baroma|vaniglia|spezi|frutt'),
@@ -27,7 +27,7 @@ REGOLE = [
     ('busto-classico', r'antic|romani|greci|dioniso|bacco'), ('pergamena', r'si racconta|documento|lettera|frase|scritt|regol'),
     ('libri-vino', r'storia|leggend|mito'), ('libro-aperto', r'impar|studi|scuola|libro'),
     ('brindisi', r'brindis|festegg|bollicin|champagne|spumante'), ('formaggio', r'formagg|abbinam|\bcena\b|piatto'),
-    ('rd:calendario', r"\b1[6-9]\d\d\b|\b20[0-2]\d\b|anni\s*['’]?\d0"), ('rd:prezzo', r'prezz|€|\beuro\b|spend'),
+    ('calendario', r"\b1[6-9]\d\d\b|\b20[0-2]\d\b|anni\s*['’]?\d0"), ('prezzo', r'prezz|€|\beuro\b|spend'),
     ('calice-luce', r'critic|premi|successo'), ('macchia', r'sbagli|errore|macchia'),
     ('bottiglia', r'bottigli|annata'), ('mano-calice', r'\bserv|vers'), ('calice', r'bicchier|calic|\brosso\b|\bvino\b'),
 ]
@@ -62,14 +62,9 @@ def scegli_disegno(s, usati):
     testi = [' '.join(str(s.get(k, '')) for k in ('kick', 'big')).lower(), ' '.join(str(s.get(k, '')) for k in ('body', 'num')).lower()]
     giri = [(t, r) for t in testi for r in REGOLE if r[0] not in GENERICI] + [(' '.join(testi), r) for r in REGOLE if r[0] in GENERICI]
     for testo, (nome, rx) in giri:
-        if nome == 'rd:calendario' and s['t'] == 'big':
+        if nome == 'calendario' and s['t'] == 'big':
             continue
         if re.search(rx, testo) and nome not in usati:
-            if nome == 'rd:calendario':
-                anno = re.search(r'\b(1[6-9]\d\d|20[0-2]\d)\b', testo)
-                dec = re.search(r"anni\s*['’]?(\d0)", testo)
-                usati.add(nome)
-                return 'rd:calendario=' + (anno.group(1) if anno else (f"anni ’{dec.group(1)}" if dec else ''))
             return nome
     return None if 'calice' in usati else 'calice'
 
@@ -258,7 +253,7 @@ def slide_html(post, s, i, n, foto):
         oggetti = [x.strip() for x in (s.get('ill') or '').split(',') if x.strip() and not x.strip().startswith('pers')]
         prop = ''
         if oggetti and not (cut or pol):
-            o = oggetti[0]
+            o = {'thermo': 'termometro', 'sea': 'mare', 'coupe': 'brindisi', 'hills': 'paesaggi', 'stones': 'vigneti', 'quiz': 'libri-vino'}.get(oggetti[0], oggetti[0])
             prop = (f'<div class="prop"><img src="{png(o)}"></div>' if (ILL / f'{o}.png').exists()
                     else f'<div class="prop rdp">{ill(o)}</div>')
         note = [x.strip() for x in (s.get('note') or '').split(';') if x.strip()][:2]
@@ -314,7 +309,7 @@ async def impagina(page, post, cartella, foto):
     slides = [s for s in post['slides'] if s['t'] != 'photo']  # niente slide fatte solo di una foto
     usati = set()
     if post['slides'] and 'thermo' in (post['slides'][0].get('ill') or ''):
-        usati.add('rd:termometro')
+        usati.add('termometro')
     for k, s in enumerate(slides):
         if s['t'] in ('text', 'big'):
             nome = scegli_disegno(s, usati)

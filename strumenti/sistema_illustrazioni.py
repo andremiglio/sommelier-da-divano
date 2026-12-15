@@ -21,6 +21,9 @@ def crop(sheet, nome, x0,y0,x1,y1, pulisci=True):
 crop('3-territorio','territorio',1070,540,1450,866)
 crop('5-personaggio','pers-pensa',808,10,1124,362)
 crop('5-personaggio','pers-stelle',1126,10,1536,362)
+for nome, r in {'frigo':(25,50,375,510),'mare':(392,110,765,480),'abbazia':(782,90,1185,475),'anelli':(1192,90,1520,455),
+                'calendario':(30,550,565,980),'termometro':(568,520,952,975),'prezzo':(1000,530,1520,990)}.items():
+    crop('6-mancanti', nome, *r, pulisci=False)
 for n in meta:
     im=cv2.imread(f'assets/illustrazioni/{n}.png',cv2.IMREAD_UNCHANGED); meta[n].update(w=int(im.shape[1]),h=int(im.shape[0]))
 json.dump(meta,open('assets/illustrazioni/elenco.json','w'),indent=1)
