@@ -2,7 +2,10 @@
 
 Ogni riga del foglio è un post. Colonne:
   data, ora, rubrica, stato, titolo, sottotitolo, disegno, timbro, foto_cerca, vino,
-  slide_2 … slide_8, caption
+  slide_2 … slide_8, caption, note
+
+Nel testo: *parola* esce in bordeaux, _parola_ in ocra.
+note: fino a 2 note scritte a mano con freccia sulla copertina, separate da ";"
 
 Le slide si scrivono così (parti separate da " | "):
   testo    | piccolo titolo | titolo | testo
@@ -60,7 +63,7 @@ def leggi(csv_text):
         if not r.get('data'):
             continue
         try:
-            slides = [dict(t='cover', title=r['titolo'], sub=r.get('sottotitolo', ''), ill=r.get('disegno', ''), stamp=r.get('timbro', ''))]
+            slides = [dict(t='cover', title=r['titolo'], sub=r.get('sottotitolo', ''), ill=r.get('disegno', ''), stamp=r.get('timbro', ''), note=r.get('note', ''))]
             slides += [parse_slide(r[c]) for c in SLIDE_COLS if r.get(c)]
             sig = hashlib.sha1(json.dumps([r.get(k, '') for k in sorted(r)], ensure_ascii=False).encode()).hexdigest()[:12]
             posts.append(dict(riga=n, data=r['data'], ora=r.get('ora') or '18:30', rub=r.get('rubrica', ''),

@@ -1,26 +1,35 @@
 """Impagina i caroselli nello stile del logo: carta crema, pastello bordeaux, polaroid per le foto."""
-import html, pathlib
+import html, pathlib, re
 from PIL import Image
 from .disegni import ill
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '12'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '13'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
+
+
+def m(s):
+    """Testo con evidenziazioni: *parola* in bordeaux, _parola_ in ocra."""
+    t = e(s)
+    t = re.sub(r'\*(.+?)\*', r'<em>\1</em>', t)
+    return re.sub(r'(?<![\w@])_(.+?)_(?!\w)', r'<u>\1</u>', t)
+
 
 CSS = f'''
 @font-face{{font-family:"Caveat Brush";src:url({A}/fonts/caveatbrush.ttf)}}
 @font-face{{font-family:"Caveat";src:url({A}/fonts/caveat.ttf);font-weight:400 700}}
 @font-face{{font-family:"DM Sans";src:url({A}/fonts/dmsans.ttf);font-weight:100 1000}}
 *{{box-sizing:border-box;margin:0}}
-body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
+body{{background:#888;font-family:"DM Sans";--ink:#3a1c1c;--red:#8A1820;--gold:#B07A1F;--paper:#F8E9D8}}
+em{{font-style:normal;color:var(--red)}} u{{text-decoration:none;color:var(--gold)}} .inv em,.inv u{{color:#f3c98a}}
 .s{{width:1080px;height:1350px;display:flex;flex-direction:column;padding:80px 88px 66px;background:url({A}/paper.jpg) center/cover;color:var(--ink);position:relative;overflow:hidden}}
-.s.inv{{background-image:url({A}/paper-ink.jpg);color:var(--paper)}}
+.s.inv{{background-image:url({A}/paper-ink.jpg);color:var(--paper)}} .inv .kick,.inv .pill,.inv .ft{{color:var(--paper)}}
 .top{{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}}
-.pill{{font:400 42px "Caveat Brush";border:4px solid currentColor;border-radius:999px;padding:4px 30px 8px;filter:url(#crayon)}}
+.pill{{color:var(--red);font:400 42px "Caveat Brush";border:4px solid currentColor;border-radius:999px;padding:4px 30px 8px;filter:url(#crayon)}}
 .main{{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;padding:20px 0;position:relative;z-index:2}}
-.ft{{display:flex;justify-content:space-between;align-items:center;font:400 40px "Caveat Brush";opacity:.85;position:relative;z-index:2}}
+.ft{{color:var(--red);display:flex;justify-content:space-between;align-items:center;font:400 40px "Caveat Brush";opacity:.85;position:relative;z-index:2}}
 .hand{{font-family:"Caveat Brush";font-weight:400;filter:url(#crayon)}}
 .title{{font-size:158px;line-height:.92}}
 .sub{{font-size:44px;line-height:1.3;opacity:.8;margin-top:30px;max-width:540px}}
@@ -60,23 +69,42 @@ body{{background:#888;font-family:"DM Sans";--ink:#8A1820;--paper:#F8E9D8}}
 .photo .pola.wide{{width:900px;margin-left:-450px;top:290px}}
 .photo .pola{{left:50%;top:190px;width:760px;margin-left:-380px;transform:rotate(-2.5deg)}}
 .photo .main{{visibility:hidden}}
-.kick{{font:700 50px "Caveat";margin-bottom:10px;opacity:.9}}
+.kick{{color:var(--red);font:700 50px "Caveat";margin-bottom:10px;opacity:.9}}
 .big{{font-size:124px;line-height:.98}}
 .body{{font-size:45px;line-height:1.42;margin-top:36px;opacity:.9;max-width:870px}}
 .num{{font-size:330px;line-height:.85}}
 .rows{{margin-top:40px;display:grid;gap:6px}}
 .row{{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:30px;padding:26px 4px;font-size:42px;line-height:1.2}}
 .row::after{{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:currentColor;opacity:.45;border-radius:3px;filter:url(#crayon)}}
-.row b{{font:400 62px "Caveat Brush";white-space:nowrap;filter:url(#crayon)}}
+.row b{{color:var(--red);font:400 62px "Caveat Brush";white-space:nowrap;filter:url(#crayon)}}
 .row.k b{{order:-1;min-width:120px}}
 .row.k span{{flex:1}}
-.qn{{font:700 50px "Caveat";opacity:.85;margin-bottom:6px}}
+.qn{{color:var(--red);font:700 50px "Caveat";opacity:.85;margin-bottom:6px}}
 .opt{{display:flex;align-items:center;gap:30px;padding:24px 6px;font-size:48px;margin-top:10px}}
-.opt i{{font:400 54px "Caveat Brush";font-style:normal;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:5px solid currentColor;flex:none;filter:url(#crayon)}}
+.opt i{{color:var(--red);font:400 54px "Caveat Brush";font-style:normal;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:5px solid currentColor;flex:none;filter:url(#crayon)}}
 .char{{position:absolute;right:50px;bottom:150px;width:600px}}
 .cta .main{{justify-content:flex-start;padding-top:70px}}
 .cta .body{{max-width:820px}}
-.follow{{margin-top:34px;font:700 52px "Caveat"}}
+.follow{{color:var(--red);margin-top:34px;font:700 52px "Caveat"}}
+/* copertina illustrata: titolo al centro, soggetto sul cerchio, note a mano con freccia */
+.k2 .top .hdl{{font:400 34px "Caveat Brush";color:var(--red);filter:url(#crayon)}}
+.k2 .main{{justify-content:flex-start;align-items:center;text-align:center;padding:40px 0 0;flex:none;height:520px}}
+.k2 .title{{font-size:112px;line-height:1.0;max-width:930px}}
+.k2 .sub{{font-size:40px;max-width:840px;margin:24px auto 0;opacity:1}} .k2 .sub em{{font-weight:700}}
+.k2 .ft{{position:absolute;left:88px;right:88px;bottom:50px}}
+.k2 .scena{{position:absolute;left:0;right:0;bottom:0;z-index:1}}
+.k2.chr .cerchio{{left:340px}} .k2 .cerchio{{position:absolute;width:620px;height:620px;left:230px;bottom:90px;border-radius:50%;background:var(--red);opacity:.13}}
+.k2 .sog{{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;align-items:flex-end}}
+.k2 .sog .char{{position:static;width:740px;margin-left:250px;filter:url(#crayon)}}
+.k2 .sog .cut{{position:static}} .k2 .sog .cut img{{max-height:700px;max-width:560px}}
+.k2 .sog .pola{{position:static;width:470px;transform:rotate(4deg);margin-bottom:20px}}
+.k2 .sog .pola.wide{{width:700px}}
+.k2 .prop{{position:absolute;left:60px;bottom:330px;width:210px;height:380px;color:var(--red);filter:url(#crayon);z-index:2}} .k2 .prop svg{{width:100%;height:100%}}
+.k2 .stamp{{left:auto;right:96px;bottom:auto;top:var(--st);color:var(--red);font-size:96px;right:56px;transform:rotate(-10deg);background:rgba(248,233,216,.6)}}
+.k2 .nota{{position:absolute;font:700 44px/1.05 "Caveat";color:var(--red);filter:url(#crayon);z-index:3}}
+.k2 .nota svg{{position:absolute;overflow:visible}}
+.k2 .n1{{left:64px;bottom:150px;width:230px}} .k2 .n1 svg{{left:120px;top:-120px;width:150px;height:110px}}
+.k2 .n2{{right:70px;top:var(--n2);width:250px;text-align:right}} .k2 .n2 svg{{left:-40px;top:70px;width:140px;height:110px}}
 '''
 
 SVGDEF = '''<svg width="0" height="0" style="position:absolute"><filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
@@ -84,7 +112,8 @@ SVGDEF = '''<svg width="0" height="0" style="position:absolute"><filter id="cray
 <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="g"/>
 <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.72" result="gm"/>
-<feComposite in="d" in2="gm" operator="in"/></filter></svg>'''
+<feComposite in="d" in2="gm" operator="in"/></filter></svg>
+'''
 
 FIT = '''() => { for (const s of document.querySelectorAll('.s')) { const m = s.querySelector('.main'); const f = s.querySelector('[data-fit]'); if (!f) continue;
   let g = 0; while (m.scrollHeight > m.clientHeight + 1 && g++ < 70) { f.style.fontSize = (parseFloat(getComputedStyle(f).fontSize) * 0.95) + 'px';
@@ -141,38 +170,50 @@ def slide_html(post, s, i, n, foto):
     t = s['t']
     extra, cls = '', t
     if t == 'cover':
-        main = f'<h1 class="hand title" data-fit>{e(s["title"])}</h1><p class="sub">{e(s["sub"])}</p>'
-        tutte = [foto] + foto.get('altre', []) if foto else []
+        cls += ' k2'
+        main = f'<h1 class="hand title" data-fit>{m(s["title"])}</h1><p class="sub">{m(s["sub"])}</p>'
+        # in copertina solo foto vere del vino (ufficiali o Wikimedia); altrimenti il personaggio illustrato
+        vera = foto and foto.get('fonte') in ('ufficiale', 'wikimedia')
+        tutte = [foto] + foto.get('altre', []) if vera else []
         cut = next((f for f in tutte if f.get('cut')), None)
         pol = next((f for f in tutte if not f.get('cut')), None)
-        if cut and pol:   # bottiglia scontornata + polaroid insieme in copertina
-            cls += ' ph phc'
-            extra = scontornata(cut, 'c-cover') + polaroid(pol).replace('class="pola', 'class="pola combo', 1)
-        elif cut:
-            cls += ' ph'
-            extra = scontornata(cut, 'c-cover')
-        elif foto:
-            cls += ' ph' + (' phw' if e_larga(foto) else '')
-            extra = polaroid(foto)
-        elif s.get('ill'):
-            extra = f'<div class="ill">{ill(s["ill"])}</div>'
+        if cut:
+            sog = f'<div class="cut"><img src="{pathlib.Path(cut["path"]).as_uri()}"></div>'
+        elif pol:
+            sog = polaroid(pol)
+        else:
+            sog = f'<img class="char" src="{A}/char-cut.png">'
+            cls += ' chr'
+        prop = f'<div class="prop">{ill(s["ill"])}</div>' if s.get('ill') and not (cut or pol) else ''
+        note = [x.strip() for x in (s.get('note') or '').split(';') if x.strip()][:2]
+        fr1 = '<svg viewBox="0 0 150 110"><path d="M10 100 C 50 90, 100 70, 135 15 M135 15 l-30 6 M135 15 l-2 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'
+        fr2 = '<svg viewBox="0 0 140 110"><path d="M130 10 C 110 50, 80 80, 20 100 M20 100 l14 -30 M20 100 l32 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'
+        nt = ''
+        if len(note) > 0:
+            nt += f'<div class="nota n1">{m(note[0])}{fr1}</div>'
+        if len(note) > 1:
+            nt += f'<div class="nota n2" style="--n2:{860 if s.get("stamp") else 640}px">{m(note[1])}{fr2}</div>'
+        extra = f'<div class="scena"><div class="cerchio"></div><div class="sog">{sog}</div></div>{prop}{nt}'
         if s.get('stamp'):
-            extra += f'<div class="stamp">{e(s["stamp"])}</div>'
+            extra += f'<div class="stamp" style="--st:640px">{e(s["stamp"])}</div>'
+        top = f'<div class="top"><span class="pill">{e(post["rub"])}</span><span class="hdl">{HANDLE}</span></div>'
+        return (f'<section class="s {cls}">{top}<div class="main">{main}</div>'
+                f'<div class="ft"><span>Scorri</span><span>{i}/{n} →</span></div>{extra}</section>')
     elif t == 'text':
-        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p>'
+        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{m(s["big"])}</h2><p class="body">{m(s["body"])}</p>'
     elif t == 'big':
         cls += ' inv'
-        main = f'<p class="kick">{e(s["kick"])}</p><p class="hand num" data-fit>{e(s["num"])}</p><p class="body">{e(s["body"])}</p>'
+        main = f'<p class="kick">{e(s["kick"])}</p><p class="hand num" data-fit>{m(s["num"])}</p><p class="body">{m(s["body"])}</p>'
     elif t == 'list':
         k = all(len(a) <= 3 for a, _ in s['rows'])
         rows = ''.join((f'<div class="row k"><b>{e(a)}</b><span>{e(b)}</span></div>' if k else f'<div class="row"><span>{e(a)}</span><b>{e(b)}</b></div>') for a, b in s['rows'])
-        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{e(s["big"])}</h2><div class="rows">{rows}</div>'
+        main = f'<p class="kick">{e(s["kick"])}</p><h2 class="hand big" data-fit>{m(s["big"])}</h2><div class="rows">{rows}</div>'
     elif t == 'quiz':
         opts = ''.join(f'<div class="opt"><i>{l}</i>{e(o)}</div>' for l, o in zip('AB', s['opts']))
-        main = f'<p class="qn">Domanda {e(s["n"])}</p><h2 class="hand big" data-fit>{e(s["q"])}</h2>{opts}'
+        main = f'<p class="qn">Domanda {e(s["n"])}</p><h2 class="hand big" data-fit>{m(s["q"])}</h2>{opts}'
     elif t == 'answers':
         rows = ''.join(f'<div class="row k"><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in s['rows'])
-        main = f'<p class="kick">Le risposte</p><h2 class="hand big" data-fit>Com’è andata?</h2><div class="rows">{rows}</div><p class="body">{e(s["body"])}</p>'
+        main = f'<p class="kick">Le risposte</p><h2 class="hand big" data-fit>Com’è andata?</h2><div class="rows">{rows}</div><p class="body">{m(s["body"])}</p>'
     elif t == 'photo':
         if not foto:
             return ''
@@ -180,7 +221,7 @@ def slide_html(post, s, i, n, foto):
         f2 = s.get('foto') or foto
         extra = scontornata(f2, 'c-photo') if f2.get('cut') else polaroid(f2, s.get('cap', ''))
     elif t == 'cta':
-        main = f'<h2 class="hand big" data-fit>{e(s["big"])}</h2><p class="body">{e(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
+        main = f'<h2 class="hand big" data-fit>{m(s["big"])}</h2><p class="body">{m(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
         extra = f'<img class="char" src="{A}/char-cut.png">'
     go = ' →' if i < n else ''
     return (f'<section class="s {cls}"><div class="top"><span class="pill">{e(post["rub"])}</span></div>'
