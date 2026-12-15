@@ -6,7 +6,7 @@ Ogni notte il robot legge il piano editoriale (Google Sheet), prende i post **ap
 
 1. **Scrivi il post nel foglio** e metti lo stato su `approvato`. Finché è `bozza` il robot non lo tocca.
 2. **Foto**: nella colonna `foto_cerca` scrivi in inglese cosa cercare (es. `red wine glass candle`). Il robot sceglie la foto verticale più apprezzata su Pixabay, licenza libera anche per uso commerciale, e mette il credito in fondo alla caption.
-3. **Foto ufficiali**: quando una cantina ti manda una foto, caricala in `foto-ufficiali/` con il nome del vino (es. `sassicaia.jpg`) e scrivi lo stesso nome nella colonna `vino`. Da quel momento il robot usa sempre quella.
+3. **Foto ufficiali**: per le foto che hai il permesso di usare, caricale in `foto-ufficiali/` con il nome del vino (es. `sassicaia.jpg`) e scrivi lo stesso nome nella colonna `vino`. Accanto metti un file di testo con lo stesso nome (es. `sassicaia.txt`) con la fonte da mostrare sotto la foto, per esempio `Foto: Tenuta San Guido`. Da quel momento il robot usa sempre quella.
 4. **Correzioni**: se modifichi un post già preparato, la notte dopo il robot lo rifà da solo.
 
 ## Le slide (colonne slide_2 … slide_8)

@@ -87,7 +87,7 @@ def e_larga(foto):
 
 
 def polaroid(foto, cap=''):
-    cred = foto.get('credito', '') if foto.get('fonte') != 'ufficiale' else ''
+    cred = foto.get('credito', '')
     larga = ' wide' if e_larga(foto) else ''
     return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
             f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')

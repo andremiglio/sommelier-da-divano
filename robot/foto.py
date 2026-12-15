@@ -36,7 +36,9 @@ def ufficiale(vino):
         return None
     for f in sorted(UFFICIALI.glob('*')):
         if f.stem.lower() == vino and f.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'):
-            return dict(path=str(f), credito=f'Foto: {f.stem.replace("-", " ").title()} (immagine ufficiale)', fonte='ufficiale')
+            nota = f.with_suffix('.txt')
+            cred = nota.read_text(encoding='utf-8').strip() if nota.exists() else ''
+            return dict(path=str(f), credito=cred, fonte='ufficiale')
     return None
 
 

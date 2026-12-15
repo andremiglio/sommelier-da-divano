@@ -68,7 +68,7 @@ async def main():
             except Exception as ex:
                 foto = None; errori.append(f'{post["data"]}: ricerca foto fallita ({ex})')
             files = await impagina(page, post, cartella, foto)
-            caption = post['caption'] + (f'\n\n📷 {foto["credito"]}' if foto else '')
+            caption = post['caption'] + (f'\n\n📷 {foto["credito"]}' if foto and foto.get('credito') else '')
             manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'] + STILE,
                             caption=caption, foto=foto and {k: v for k, v in foto.items() if k != 'path'},
                             immagini=[f'{base}/{post["data"]}/{f}' for f in files])
