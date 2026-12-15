@@ -1,0 +1,247 @@
+{
+ "calice": {
+  "foglio": "1-oggetti",
+  "w": 155,
+  "h": 266
+ },
+ "cavatappi": {
+  "foglio": "1-oggetti",
+  "w": 185,
+  "h": 240
+ },
+ "grappolo": {
+  "foglio": "1-oggetti",
+  "w": 236,
+  "h": 285
+ },
+ "botte": {
+  "foglio": "1-oggetti",
+  "w": 227,
+  "h": 257
+ },
+ "colline": {
+  "foglio": "1-oggetti",
+  "w": 355,
+  "h": 244
+ },
+ "bottiglia": {
+  "foglio": "1-oggetti",
+  "w": 116,
+  "h": 315
+ },
+ "decanter": {
+  "foglio": "1-oggetti",
+  "w": 204,
+  "h": 275
+ },
+ "brindisi": {
+  "foglio": "1-oggetti",
+  "w": 293,
+  "h": 290
+ },
+ "formaggio": {
+  "foglio": "1-oggetti",
+  "w": 258,
+  "h": 194
+ },
+ "libro-aperto": {
+  "foglio": "1-oggetti",
+  "w": 332,
+  "h": 235
+ },
+ "foglia": {
+  "foglio": "1-oggetti",
+  "w": 218,
+  "h": 213
+ },
+ "macchia": {
+  "foglio": "1-oggetti",
+  "w": 225,
+  "h": 238
+ },
+ "tappo": {
+  "foglio": "1-oggetti",
+  "w": 187,
+  "h": 157
+ },
+ "mano-calice": {
+  "foglio": "1-oggetti",
+  "w": 244,
+  "h": 303
+ },
+ "personaggio-divano": {
+  "foglio": "1-oggetti",
+  "w": 547,
+  "h": 343
+ },
+ "tannini": {
+  "foglio": "2-degustazione",
+  "w": 341,
+  "h": 293
+ },
+ "aromi": {
+  "foglio": "2-degustazione",
+  "w": 377,
+  "h": 334
+ },
+ "profumi": {
+  "foglio": "2-degustazione",
+  "w": 216,
+  "h": 300
+ },
+ "colore": {
+  "foglio": "2-degustazione",
+  "w": 395,
+  "h": 246
+ },
+ "degustazione": {
+  "foglio": "2-degustazione",
+  "w": 313,
+  "h": 316
+ },
+ "struttura": {
+  "foglio": "2-degustazione",
+  "w": 248,
+  "h": 209
+ },
+ "acidita": {
+  "foglio": "2-degustazione",
+  "w": 256,
+  "h": 261
+ },
+ "corpo": {
+  "foglio": "2-degustazione",
+  "w": 252,
+  "h": 280
+ },
+ "persistenza": {
+  "foglio": "2-degustazione",
+  "w": 242,
+  "h": 223
+ },
+ "vigneti": {
+  "foglio": "3-territorio",
+  "w": 545,
+  "h": 352
+ },
+ "cantina": {
+  "foglio": "3-territorio",
+  "w": 458,
+  "h": 358
+ },
+ "botti": {
+  "foglio": "3-territorio",
+  "w": 442,
+  "h": 364
+ },
+ "territorio": {
+  "foglio": "3-territorio",
+  "w": 376,
+  "h": 317
+ },
+ "vitigni": {
+  "foglio": "3-territorio",
+  "w": 375,
+  "h": 346
+ },
+ "paesaggi": {
+  "foglio": "3-territorio",
+  "w": 654,
+  "h": 302
+ },
+ "etichetta-barolo": {
+  "foglio": "4-cultura",
+  "w": 438,
+  "h": 449
+ },
+ "libri-vino": {
+  "foglio": "4-cultura",
+  "w": 407,
+  "h": 435
+ },
+ "busto-classico": {
+  "foglio": "4-cultura",
+  "w": 394,
+  "h": 480
+ },
+ "calice-luce": {
+  "foglio": "4-cultura",
+  "w": 213,
+  "h": 421
+ },
+ "nobile-settecento": {
+  "foglio": "4-cultura",
+  "w": 546,
+  "h": 498
+ },
+ "botte-cavalletto": {
+  "foglio": "4-cultura",
+  "w": 355,
+  "h": 363
+ },
+ "cavatappi-vintage": {
+  "foglio": "4-cultura",
+  "w": 257,
+  "h": 367
+ },
+ "pergamena": {
+  "foglio": "4-cultura",
+  "w": 399,
+  "h": 417
+ },
+ "pers-brindisi": {
+  "foglio": "5-personaggio",
+  "w": 451,
+  "h": 322
+ },
+ "pers-legge": {
+  "foglio": "5-personaggio",
+  "w": 348,
+  "h": 307
+ },
+ "pers-pensa": {
+  "foglio": "5-personaggio",
+  "w": 316,
+  "h": 332
+ },
+ "pers-stelle": {
+  "foglio": "5-personaggio",
+  "w": 402,
+  "h": 329
+ },
+ "pers-versa": {
+  "foglio": "5-personaggio",
+  "w": 385,
+  "h": 331
+ },
+ "pers-relax": {
+  "foglio": "5-personaggio",
+  "w": 685,
+  "h": 317
+ },
+ "pers-scrive": {
+  "foglio": "5-personaggio",
+  "w": 434,
+  "h": 329
+ },
+ "pers-sorpreso": {
+  "foglio": "5-personaggio",
+  "w": 344,
+  "h": 310
+ },
+ "pers-annusa": {
+  "foglio": "5-personaggio",
+  "w": 385,
+  "h": 316
+ },
+ "pers-ok": {
+  "foglio": "5-personaggio",
+  "w": 321,
+  "h": 316
+ },
+ "pers-dorme": {
+  "foglio": "5-personaggio",
+  "w": 484,
+  "h": 286
+ }
+}

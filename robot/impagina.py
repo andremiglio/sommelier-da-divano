@@ -6,42 +6,72 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '15'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '16'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
-# parole -> disegno (assets/disegni.js); vince la prima regola che trova qualcosa
+# parole -> illustrazione. Le illustrazioni sono in assets/illustrazioni (PNG trasparenti);
+# i nomi con "rd:" sono gli schizzi di riserva disegnati dal codice (assets/disegni.js).
+ILL = ROOT / 'assets' / 'illustrazioni'
 REGOLE = [
-    ('frigo', r'frigo|ghiacci'), ('abbazia', r'monac|abbazia|benedettin'), ('cantina', r'cantin'), ('casa', r'\bcas[ae]\b|salotto|ambiente'),
-    ('termometro', r'°c|temperatur|gradi'), ('botte', r'barrique|\bbotti?\b|rovere|legno'),
-    ('mare', r'\bmare\b|fondal|sott.acqua|relitt|onde|portofino'), ('sassi', r'sass|pietr|terreno'),
-    ('anelli', r'matrimoni|sposa|nozze'),
-    ('regole', r'rott\w* le regol|fuori dalle regol|infrang|contro le regol'),
-    ('libro', r'regol|denominazion|\bdoc\b|disciplinar'), ('lente', r'etichett|lettere|codic'),
-    ('stelle', r'stell|bollicin|brindis'), ('medaglia', r'critic|premi|leggend|mito\b'),
-    ('corona', r'lusso|maison|\bre\b|regina|prestig'), ('prezzo', r'prezz|€|spend|\beuro\b'),
-    ('grappolo', r'vign|\bvit[ei]\b|\buve\b|uva|cabernet|sangiovese|grappol|vendemmi'),
-    ('calendario', r"\b1[6-9]\d\d\b|\b20[0-2]\d\b|anni\s*['’]?\d0"),
-    ('bottiglia', r'bottigli|annata'), ('fumetto', r'comment|scrivi|domand'),
+    ('rd:frigo', r'frigo|ghiacci'), ('rd:abbazia', r'monac|abbazia|benedettin'), ('rd:mare', r'\bmare\b|fondal|sott.acqua|relitt|portofino'),
+    ('rd:anelli', r'matrimoni|nozze'), ('rd:termometro', r'°c|temperatur|gradi'),
+    ('cantina', r'cantin'), ('botti', r'barrique|\bbotti\b|rovere|legno|affina'), ('botte', r'\bbotte\b'),
+    ('decanter', r'decant|ossigen|respir'), ('cavatappi', r'cavatapp|stapp'), ('tappo', r'\btapp|sughero'),
+    ('tannini', r'tannin|astringen'), ('acidita', r'acidit'), ('aromi', r'\baromi|\baroma|vaniglia|spezi|frutt'),
+    ('profumi', r'profum|\bnaso\b|annus'), ('colore', r'colore|rubino|granato|limpid'), ('corpo', r'\bcorpo|corpos'),
+    ('persistenza', r'persisten|\bfinale\b|minuti'), ('struttura', r'struttur|equilibri|morbid'), ('degustazione', r'degust|assaggi'),
+    ('vigneti', r'vign|filari'), ('vitigni', r'vitign|cabernet|sangiovese|nebbiolo|merlot|\buve\b|\buva\b|\bviti\b'),
+    ('grappolo', r'grappol|vendemm'), ('paesaggi', r'paesagg|collin|toscan|langhe|bolgheri|chianti|portofino'),
+    ('territorio', r'territor|\bzona\b|regione|mappa|denominazion|\bdocg?\b'),
+    ('etichetta-barolo', r'barolo'), ('nobile-settecento', r'marches|nobil|\bconte\b|famiglia'),
+    ('busto-classico', r'antic|romani|greci|dioniso|bacco'), ('pergamena', r'si racconta|documento|lettera|frase|scritt|regol'),
+    ('libri-vino', r'storia|leggend|mito'), ('libro-aperto', r'impar|studi|scuola|libro'),
+    ('brindisi', r'brindis|festegg|bollicin|champagne|spumante'), ('formaggio', r'formagg|abbinam|\bcena\b|piatto'),
+    ('rd:calendario', r"\b1[6-9]\d\d\b|\b20[0-2]\d\b|anni\s*['’]?\d0"), ('rd:prezzo', r'prezz|€|\beuro\b|spend'),
+    ('calice-luce', r'critic|premi|successo'), ('macchia', r'sbagli|errore|macchia'),
+    ('bottiglia', r'bottigli|annata'), ('mano-calice', r'\bserv|vers'), ('calice', r'bicchier|calic|\brosso\b|\bvino\b'),
 ]
+GENERICI = ('bottiglia', 'mano-calice', 'calice')
+# posa del personaggio in copertina, in base alla rubrica (si cambia con la colonna disegno)
+POSE = [('mito', 'pers-sorpreso'), ('quiz', 'pers-pensa'), ('insolit', 'pers-stelle'), ('vale', 'pers-ok'),
+        ('storia', 'pers-legge'), ('lusso', 'pers-brindisi'), ('iconic', 'pers-annusa'), ('', 'pers-brindisi')]
+
+
+def png(nome):
+    return (ILL / f'{nome}.png').as_uri()
+
+
+def ill_html(nome, cls, stile=''):
+    """Un elemento illustrato: PNG della libreria oppure schizzo di riserva."""
+    if nome.startswith('rd:'):
+        n, _, arg = nome[3:].partition('=')
+        return f'<svg class="rd {cls}" style="{stile}" viewBox="0 0 400 400" data-d="{n}" data-arg="{e(arg)}" data-seed="7"></svg>'
+    return f'<img class="{cls}" style="{stile}" src="{png(nome)}">'
+
+
+def esiste(nome):
+    return nome.startswith('rd:') or (ILL / f'{nome}.png').exists()
 
 
 def scegli_disegno(s, usati):
     if 'dis' in s:
-        return (None, '') if s['dis'] in ('', 'nessuno', 'no') else (s['dis'], '')
-    testi = [' '.join(str(s.get(k, '')) for k in ('kick', 'big')).lower(), str(s.get('body', '')).lower()]
-    generici = ('bottiglia', 'fumetto')
-    giri = [(t, r) for t in testi for r in REGOLE if r[0] not in generici] + [(' '.join(testi), r) for r in REGOLE if r[0] in generici]
+        d = s['dis'].strip()
+        if d in ('', 'nessuno', 'no'):
+            return None
+        return d if esiste(d) else ('rd:' + d)
+    testi = [' '.join(str(s.get(k, '')) for k in ('kick', 'big')).lower(), ' '.join(str(s.get(k, '')) for k in ('body', 'num')).lower()]
+    giri = [(t, r) for t in testi for r in REGOLE if r[0] not in GENERICI] + [(' '.join(testi), r) for r in REGOLE if r[0] in GENERICI]
     for testo, (nome, rx) in giri:
-        if nome == 'calendario' and s['t'] == 'big':
+        if nome == 'rd:calendario' and s['t'] == 'big':
             continue
         if re.search(rx, testo) and nome not in usati:
-            arg = ''
-            if nome == 'calendario':
+            if nome == 'rd:calendario':
                 anno = re.search(r'\b(1[6-9]\d\d|20[0-2]\d)\b', testo)
                 dec = re.search(r"anni\s*['’]?(\d0)", testo)
-                arg = anno.group(1) if anno else (f"anni ’{dec.group(1)}" if dec else '')
-            return nome, arg
-    return (None, '') if 'bicchiere' in usati else ('bicchiere', '')
+                usati.add(nome)
+                return 'rd:calendario=' + (anno.group(1) if anno else (f"anni ’{dec.group(1)}" if dec else ''))
+            return nome
+    return None if 'calice' in usati else 'calice'
 
 
 def m(s):
@@ -122,8 +152,9 @@ em{{font-style:normal;color:var(--red)}} u{{text-decoration:none;color:var(--gol
 .follow{{color:var(--red);margin-top:34px;font:700 52px "Caveat"}}
 /* disegni a pastello nelle slide interne */
 .s.dis .main{{justify-content:flex-start;padding-top:90px;padding-bottom:400px}}
-.dis-ill{{position:absolute;right:70px;bottom:92px;width:420px;height:420px;transform:rotate(var(--r));filter:url(#crayon);z-index:1;color:var(--red)}}
-.inv .dis-ill{{color:var(--paper)}}
+.dis-ill{{position:absolute;right:70px;bottom:135px;width:520px;height:400px;object-fit:contain;object-position:right bottom;transform:rotate(var(--r));z-index:1;color:var(--red)}}
+svg.dis-ill{{filter:url(#crayon)}}
+.inv img.dis-ill,.inv .cta-p{{filter:brightness(0) invert(1) sepia(.35) brightness(.97)}} .inv .dis-ill{{color:var(--paper)}}
 /* copertina illustrata: titolo al centro, soggetto sul cerchio, note a mano con freccia */
 .k2 .top .hdl{{font:400 34px "Caveat Brush";color:var(--red);filter:url(#crayon)}}
 .k2 .main{{justify-content:flex-start;align-items:center;text-align:center;padding:40px 0 0;flex:none;height:520px}}
@@ -133,11 +164,11 @@ em{{font-style:normal;color:var(--red)}} u{{text-decoration:none;color:var(--gol
 .k2 .scena{{position:absolute;left:0;right:0;bottom:0;z-index:1}}
 .k2.chr .cerchio{{left:340px}} .k2 .cerchio{{position:absolute;width:620px;height:620px;left:230px;bottom:90px;border-radius:50%;background:var(--red);opacity:.13}}
 .k2 .sog{{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;align-items:flex-end}}
-.k2 .sog .char{{position:static;width:740px;margin-left:250px;filter:url(#crayon)}}
+.k2 .sog .char{{position:static;width:640px;max-height:640px;object-fit:contain;margin-left:250px}}
 .k2 .sog .cut{{position:static}} .k2 .sog .cut img{{max-height:700px;max-width:560px}}
 .k2 .sog .pola{{position:static;width:470px;transform:rotate(4deg);margin-bottom:20px}}
 .k2 .sog .pola.wide{{width:700px}}
-.k2 .prop{{position:absolute;left:60px;bottom:330px;width:210px;height:380px;color:var(--red);filter:url(#crayon);z-index:2}} .k2 .prop svg{{width:100%;height:100%}}
+.k2 .prop{{position:absolute;left:56px;bottom:330px;width:250px;height:380px;color:var(--red);z-index:2;display:flex;align-items:flex-end}} .k2 .prop.rdp{{filter:url(#crayon)}} .k2 .prop svg{{width:100%;height:100%}} .k2 .prop img{{width:100%;max-height:100%;object-fit:contain;transform:rotate(-6deg)}}
 .k2 .stamp{{left:auto;right:96px;bottom:auto;top:var(--st);color:var(--red);font-size:96px;right:56px;transform:rotate(-10deg);background:rgba(248,233,216,.6)}}
 .k2 .nota{{position:absolute;font:700 44px/1.05 "Caveat";color:var(--red);filter:url(#crayon);z-index:3}}
 .k2 .nota svg{{position:absolute;overflow:visible}}
@@ -220,9 +251,16 @@ def slide_html(post, s, i, n, foto):
         elif pol:
             sog = polaroid(pol)
         else:
-            sog = f'<img class="char" src="{A}/char-cut.png">'
+            scelti = [x.strip() for x in (s.get('ill') or '').split(',') if x.strip()]
+            posa = next((x for x in scelti if x.startswith('pers')), None) or next(p for k, p in POSE if k in post['rub'].lower())
+            sog = f'<img class="char" src="{png(posa)}">'
             cls += ' chr'
-        prop = f'<div class="prop">{ill(s["ill"])}</div>' if s.get('ill') and not (cut or pol) else ''
+        oggetti = [x.strip() for x in (s.get('ill') or '').split(',') if x.strip() and not x.strip().startswith('pers')]
+        prop = ''
+        if oggetti and not (cut or pol):
+            o = oggetti[0]
+            prop = (f'<div class="prop"><img src="{png(o)}"></div>' if (ILL / f'{o}.png').exists()
+                    else f'<div class="prop rdp">{ill(o)}</div>')
         note = [x.strip() for x in (s.get('note') or '').split(';') if x.strip()][:2]
         fr1 = '<svg viewBox="0 0 150 110"><path d="M10 100 C 50 90, 100 70, 135 15 M135 15 l-30 6 M135 15 l-2 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'
         fr2 = '<svg viewBox="0 0 140 110"><path d="M130 10 C 110 50, 80 80, 20 100 M20 100 l14 -30 M20 100 l32 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'
@@ -260,12 +298,10 @@ def slide_html(post, s, i, n, foto):
         extra = scontornata(f2, 'c-photo') if f2.get('cut') else polaroid(f2, s.get('cap', ''))
     elif t == 'cta':
         main = f'<h2 class="hand big" data-fit>{m(s["big"])}</h2><p class="body">{m(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
-        extra = f'<img class="char" src="{A}/char-cut.png">'
+        extra = f'<img class="char cta-p" src="{png("personaggio-divano")}">'
     if t in ('text', 'big') and s.get('_dis'):
-        nome, arg, seed = s['_dis']
         cls += ' dis'
-        extra += (f'<svg class="rd dis-ill" style="--r:{(-4 if i % 2 else 4)}deg" viewBox="0 0 400 400" '
-                  f'data-d="{nome}" data-arg="{e(arg)}" data-seed="{seed}"></svg>')
+        extra += ill_html(s['_dis'], 'dis-ill', f'--r:{(-3 if i % 2 else 3)}deg')
     go = ' →' if i < n else ''
     return (f'<section class="s {cls}"><div class="top"><span class="pill">{e(post["rub"])}</span></div>'
             f'<div class="main">{main}</div><div class="ft"><span>{HANDLE}</span><span>{i}/{n}{go}</span></div>{extra}</section>')
@@ -277,14 +313,14 @@ async def impagina(page, post, cartella, foto):
         foto['altre'] = [prepara(f, cartella, f'foto-{i+2}') for i, f in enumerate(foto.get('altre', []))]
     slides = [s for s in post['slides'] if s['t'] != 'photo']  # niente slide fatte solo di una foto
     usati = set()
-    if post['slides'] and post['slides'][0].get('ill') == 'thermo':
-        usati.add('termometro')
+    if post['slides'] and 'thermo' in (post['slides'][0].get('ill') or ''):
+        usati.add('rd:termometro')
     for k, s in enumerate(slides):
         if s['t'] in ('text', 'big'):
-            nome, arg = scegli_disegno(s, usati)
+            nome = scegli_disegno(s, usati)
             if nome:
-                usati.add(nome)
-                s['_dis'] = (nome, arg, k * 7 + 3)
+                usati.add(nome.split('=')[0])
+                s['_dis'] = nome
     n = len(slides)
     body = ''.join(slide_html(post, s, i + 1, n, foto) for i, s in enumerate(slides))
     doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style><script src="{A}/rough.js"></script><script src="{A}/disegni.js"></script></head><body>{SVGDEF}{body}</body></html>'
