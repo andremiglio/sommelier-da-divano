@@ -12,7 +12,7 @@ Variabili d'ambiente:
 import asyncio, datetime as dt, json, os, pathlib, shutil, sys, urllib.request
 from playwright.async_api import async_playwright
 from .piano import leggi
-from .foto import trova
+from .foto import trova, ufficiale
 from .impagina import impagina, STILE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -43,14 +43,27 @@ async def main():
             if post['stato'] != 'approvato' or not (oggi <= giorno <= fino):
                 continue
             cartella = OUT / post['data']
+            post['vino_ufficiale'] = bool(ufficiale(post['vino']))
             man = cartella / 'manifest.json'
             if man.exists() and json.loads(man.read_text()).get('firma') == post['firma'] + STILE:
                 saltati.append(post['data']); continue          # già pronto e non modificato
+            # se il post era già pronto con una foto d'archivio per la stessa ricerca, la riusa
+            vecchia = None
+            if man.exists() and (cartella / 'foto.jpg').exists():
+                fv = json.loads(man.read_text()).get('foto') or {}
+                if fv.get('fonte') == 'pixabay' and fv.get('cerca') == post['foto'] and not post['vino_ufficiale']:
+                    vecchia = (fv, (cartella / 'foto.jpg').read_bytes())
             if cartella.exists():
                 shutil.rmtree(cartella)
             cartella.mkdir(parents=True)
             try:
-                foto = trova(post, cartella)
+                if vecchia:
+                    (cartella / 'foto.jpg').write_bytes(vecchia[1])
+                    foto = dict(vecchia[0], path=str(cartella / 'foto.jpg'))
+                else:
+                    foto = trova(post, cartella)
+                    if foto and foto.get('fonte') == 'pixabay':
+                        foto['cerca'] = post['foto']
             except Exception as ex:
                 foto = None; errori.append(f'{post["data"]}: ricerca foto fallita ({ex})')
             files = await impagina(page, post, cartella, foto)
