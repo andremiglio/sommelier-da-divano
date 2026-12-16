@@ -84,10 +84,13 @@ async def main():
             man.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
             fatti.append(post['data'])
         await browser.close()
-    # pulizia: tiene solo le ultime due settimane di caroselli già pubblicati
+    # pulizia: tiene solo le ultime due settimane di caroselli già pubblicati, e toglie i caroselli
+    # futuri di date che nel foglio non hanno più un post approvato (es. post spostati di giorno)
+    approvati = {p['data'] for p in posts if p.get('stato', 'approvato') == 'approvato'}
     for d in OUT.glob('20*-*-*'):
         try:
-            if dt.date.fromisoformat(d.name) < oggi - dt.timedelta(days=14):
+            g = dt.date.fromisoformat(d.name)
+            if g < oggi - dt.timedelta(days=14) or (g > oggi and d.name not in approvati):
                 shutil.rmtree(d)
         except ValueError:
             pass
