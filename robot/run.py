@@ -128,4 +128,9 @@ async def main():
 
 
 if __name__ == '__main__':
+    try:
+        from robot.extra import scarica_extra
+        scarica_extra()
+    except Exception as e:
+        print('Foto extra non scaricate:', e)
     asyncio.run(main())
