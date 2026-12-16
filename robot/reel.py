@@ -34,14 +34,56 @@ COPIONE = {
     ],
 }
 
-DUR = {'hook': 3.8, 'termo': 3.6, 'lista': 3.6, 'orologio': 3.2, 'cta': 3.4}
+VOF = {
+ 'lacrime': {
+    'vof': True, 'rubrica': 'Vero o falso', 'timbro': 'FALSO',
+    'hook': '«Più lacrime nel bicchiere = vino più buono»',
+    'hook_sotto': 'Le lacrime dicono altro.',
+    'scene': [
+        {'tipo': 'ill', 'kicker': 'Cosa sono', 'titolo': 'Alcol che evapora.', 'img': 'calice',
+         'testo': 'L’alcol evapora prima dell’acqua e trascina il vino su per il vetro. Poi ricade in gocce.'},
+        {'tipo': 'lista', 'kicker': 'Quindi', 'titolo': 'Le lacrime ti dicono…',
+         'righe': [['Tante e lente', 'più alcol'], ['Anche nei dolci', 'più zucchero'], ['La qualità?', 'no']]},
+        {'tipo': 'ill', 'kicker': 'Per capire se è buono', 'titolo': 'Annusa e assaggia.', 'img': 'pers-annusa',
+         'testo': 'Profumi, equilibrio, quanto resta in bocca: è lì che si vede.'},
+        {'tipo': 'cta', 'titolo': 'Lo sapevi?', 'testo': 'Mandalo a chi fa roteare il calice con aria esperta',
+         'segui': 'Segui @sommelierdadivano'},
+    ]},
+ 'botto': {
+    'vof': True, 'rubrica': 'Vero o falso', 'timbro': 'VERO',
+    'hook': '«Lo spumante si apre senza il botto»',
+    'hook_sotto': 'Il sommelier lo apre con un sospiro.',
+    'scene': [
+        {'tipo': 'ill', 'kicker': 'Perché', 'titolo': 'Il botto spreca bollicine.', 'img': 'bottiglia',
+         'testo': 'Il gas esce tutto insieme e spesso si porta via anche un po’ di vino.'},
+        {'tipo': 'lista', 'kicker': 'Come si fa', 'titolo': 'In 3 mosse',
+         'righe': [['1. Inclina', 'a 45°'], ['2. Ruota', 'la bottiglia'], ['3. Il tappo', 'esce piano']]},
+        {'tipo': 'ill', 'kicker': 'E sempre', 'titolo': 'Il pollice sul tappo.', 'img': 'tappo',
+         'testo': 'Dentro ci sono fino a 6 atmosfere di pressione: un tappo libero può fare male.'},
+        {'tipo': 'cta', 'titolo': 'Tu col botto o senza?', 'testo': 'Scrivilo nei commenti',
+         'segui': 'Segui @sommelierdadivano'},
+    ]},
+}
+
+DUR = {'ill': 3.6, 'hook': 3.8, 'termo': 3.6, 'lista': 3.6, 'orologio': 3.2, 'cta': 3.4}
 TR = 0.35  # durata transizione
+
+
+def tempi_hook(c):
+    """Istanti chiave dell'apertura: fine parole, conto alla rovescia, timbro."""
+    n = len(c['hook'].split())
+    fine = 0.25 + n * 0.14
+    if c.get('vof'):
+        conta = [fine + 0.35 + i * 0.6 for i in range(3)]
+        stamp = conta[-1] + 0.6
+        return {'pol': fine + 0.1, 'conta': conta, 'stamp': stamp, 'durata': stamp + 1.9}
+    return {'pol': fine + 0.1, 'conta': [], 'stamp': fine + 0.75, 'durata': DUR['hook']}
 
 
 def timeline(c):
     t, out = 0.0, []
     for s in [{'tipo': 'hook'}] + c['scene']:
-        d = DUR[s['tipo']]
+        d = tempi_hook(c)['durata'] if s['tipo'] == 'hook' else DUR[s['tipo']]
         out.append((t, t + d)); t += d
     return out, t
 
@@ -52,10 +94,24 @@ def html(c, foto):
     # scena 0: hook
     parole = ''.join(f'<span class="w" data-in="{0.25 + i*0.14:.2f}" data-a="pop">{w}</span> '
                      for i, w in enumerate(c['hook'].split()))
-    n = len(c['hook'].split())
-    t_pol, t_stamp = 0.25 + n*0.14 + 0.1, 0.25 + n*0.14 + 0.75
+    th = tempi_hook(c)
+    t_pol, t_stamp = th['pol'], th['stamp']
     pol = f'''<div class="pola" data-in="{t_pol:.2f}" data-a="drop"><img src="{foto}"></div>''' if foto else ''
-    parti.append(f'''<section class="sc" data-from="{tl[0][0]}" data-to="{tl[0][1]}">
+    if c.get('vof'):
+        conta = ''.join(f'<div class="conta hand" data-in="{t:.2f}" data-out="{t+0.58:.2f}" data-a="pop">{3-i}</div>'
+                        for i, t in enumerate(th['conta']))
+        dopo = 'pers-ok' if c['timbro'] == 'VERO' else 'pers-sorpreso'
+        colore = '#2F5D3A' if c['timbro'] == 'VERO' else '#8A1820'
+        parti.append(f'''<section class="sc vof" data-from="{tl[0][0]}" data-to="{tl[0][1]}">
+      <div class="pill" data-in="0.05" data-a="pop">Vero o falso?</div>
+      <h1 class="hand hook">{parole}</h1>
+      <img class="vchar" src="{A}/illustrazioni/pers-pensa.png" data-in="{t_pol:.2f}" data-out="{t_stamp:.2f}" data-a="up">
+      <img class="vchar" src="{A}/illustrazioni/{dopo}.png" data-in="{t_stamp:.2f}" data-a="pop">
+      {conta}
+      <div class="stamp vstamp" style="background:{colore}" data-in="{t_stamp:.2f}" data-a="stamp">{c['timbro']}</div>
+      <p class="sotto vsotto" data-in="{t_stamp+0.6:.2f}" data-a="up">{c['hook_sotto']}</p></section>''')
+    else:
+        parti.append(f'''<section class="sc" data-from="{tl[0][0]}" data-to="{tl[0][1]}">
       <div class="pill" data-in="0.05" data-a="pop">{c['rubrica']}</div>
       <h1 class="hand hook">{parole}</h1>{pol}
       <div class="stamp" data-in="{t_stamp:.2f}" data-a="stamp">{c['timbro']}</div>
@@ -76,6 +132,9 @@ def html(c, foto):
                 <p class="eti hand2" data-in="{a+1.9:.2f}" data-a="up">{s['etichetta']}: <b>{s['range']}</b></p>
               </div></div>
               <p class="testo" data-in="{a+2.2:.2f}" data-a="up">{s['testo']}</p>'''
+        elif s['tipo'] == 'ill':
+            corpo = f'''<p class="testo" data-in="{a+0.6:.2f}" data-a="up">{s['testo']}</p>
+              <img class="illimg" src="{A}/illustrazioni/{s['img']}.png" data-in="{a+0.9:.2f}" data-a="pop">'''
         elif s['tipo'] == 'lista':
             corpo = '<div class="lista">' + ''.join(
                 f'''<div class="riga" data-in="{a+0.7+i*0.45:.2f}" data-a="left"><span>{x}</span><b class="hand">{y}</b>
@@ -131,6 +190,13 @@ body{{width:1080px;height:1920px;overflow:hidden;background:url({A}/paper.jpg) c
 .segui{{font-size:70px;margin-top:30px}}
 .bar{{position:absolute;left:96px;right:96px;top:180px;height:8px;border-radius:4px;background:rgba(138,24,32,.15)}}
 .bar i{{display:block;height:100%;background:#8A1820;border-radius:4px;transform-origin:0 50%}}
+.sc.vof{{justify-content:flex-start;padding-top:330px}}
+.vof .hook{{font-size:118px}}
+.vchar{{position:absolute;right:70px;top:1010px;width:520px;height:520px;object-fit:contain;filter:url(#crayon)}}
+.conta{{position:absolute;left:140px;top:960px;font-size:380px;line-height:1}}
+.vstamp{{right:auto;left:80px;top:1090px;color:#F4EBDD;border-color:#F4EBDD;font-size:150px}}
+.vsotto{{top:1340px;width:430px;font-size:46px}}
+.illimg{{width:600px;height:560px;object-fit:contain;align-self:center;margin-top:30px;filter:url(#crayon)}}
 .handle{{position:absolute;right:96px;top:200px;font-size:40px !important;font:400 46px "Caveat Brush";opacity:.85;filter:url(#crayon)}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
@@ -157,6 +223,7 @@ function anim(el,t){{
   else if(a==='drop'){{const k=eb(p);tr=`translateY(${{(1-k)*-900}}px) rotate(${{4-(1-k)*20}}deg)`;op=cl(p*4);}}
   else if(a==='stamp'){{tr=`rotate(-10deg) scale(${{2.6-1.6*eo(p)}})`;op=cl(p*2);}}
   else if(a==='draw'){{tr=`scaleX(${{eo(p)}})`;op=p>0?1:0;}}
+  if(el.dataset.out&&t>=+el.dataset.out)op=0;
   el.style.transform=tr; el.style.opacity=op;
 }}
 window.render=function(t){{
@@ -196,7 +263,10 @@ def suoni(tl, tot, c, dest):
     n = len(c['hook'].split())
     for i in range(n):
         add(0.25 + i * 0.14, 0.06, lambda x: math.sin(2 * math.pi * 1400 * x) * math.exp(-x * 70), 0.18)
-    t_stamp = 0.25 + n * 0.14 + 0.75 + 0.2
+    th = tempi_hook(c)
+    for t in th['conta']:
+        add(t, 0.12, lambda x: math.sin(2 * math.pi * 620 * x) * math.exp(-x * 30), 0.3)
+    t_stamp = th['stamp'] + 0.2
     add(t_stamp, 0.35, lambda x: (math.sin(2 * math.pi * 70 * x) + 0.5 * rnd.uniform(-1, 1) * math.exp(-x * 40)) * math.exp(-x * 11), 0.55)
     for a, b in tl[1:]:
         add(a - TR, 0.45, lambda x: rnd.uniform(-1, 1) * math.sin(math.pi * x / 0.45) ** 2, 0.07)
@@ -242,4 +312,6 @@ def crea(cartella, copione=COPIONE, anteprime=None):
 
 
 if __name__ == '__main__':
-    print(crea(sys.argv[1]))
+    cop = VOF[sys.argv[2]] if len(sys.argv) > 2 else COPIONE
+    ant = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None
+    print(crea(sys.argv[1], cop, ant))
