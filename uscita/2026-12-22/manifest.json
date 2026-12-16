@@ -2,9 +2,13 @@
   "data": "2026-12-22",
   "ora": "14:00",
   "riga": 8,
-  "firma": "4060acd6471325eb20",
+  "firma": "8538e51f9cb020",
   "caption": "Come bere un bicchiere di un grande vino senza aprire la bottiglia? 🍷\n\nIl Coravin infila un ago sottile nel sughero, mette in pressione la bottiglia con argon (un gas inerte) e versa il vino. Quando togli l’ago, il sughero si richiude.\n\nFunziona davvero? In una degustazione alla cieca solo 3 esperti su 25 hanno riconosciuto il vino spillato 9 mesi prima. Non fa miracoli, però: serve il sughero naturale e ha senso per le bottiglie importanti.\n\nQuale bottiglia apriresti un bicchiere alla volta? 👇\n\n#coravin #vino #winelover #sommelier #conservazionevino #winetools #imparareilvino",
-  "foto": null,
+  "foto": {
+    "credito": "",
+    "fonte": "ufficiale",
+    "altre": []
+  },
   "immagini": [
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/01.jpg",
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/02.jpg",
