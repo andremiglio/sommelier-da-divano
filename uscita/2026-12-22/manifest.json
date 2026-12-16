@@ -2,8 +2,8 @@
   "data": "2026-12-22",
   "ora": "14:00",
   "riga": 8,
-  "firma": "d1c2da11da3e20",
-  "caption": "Come bere un bicchiere di un grande vino senza aprire la bottiglia? 🍷\n\nIl Coravin infila un ago sottile nel sughero, mette in pressione la bottiglia con argon (un gas inerte) e versa il vino. Quando togli l’ago, il sughero si richiude e il vino rimasto si conserva per mesi.\n\nQuale bottiglia apriresti un bicchiere alla volta? 👇\n\n#coravin #vino #winelover #sommelier #conservazionevino #winetools #imparareilvino",
+  "firma": "4060acd6471325eb20",
+  "caption": "Come bere un bicchiere di un grande vino senza aprire la bottiglia? 🍷\n\nIl Coravin infila un ago sottile nel sughero, mette in pressione la bottiglia con argon (un gas inerte) e versa il vino. Quando togli l’ago, il sughero si richiude.\n\nFunziona davvero? In una degustazione alla cieca solo 3 esperti su 25 hanno riconosciuto il vino spillato 9 mesi prima. Non fa miracoli, però: serve il sughero naturale e ha senso per le bottiglie importanti.\n\nQuale bottiglia apriresti un bicchiere alla volta? 👇\n\n#coravin #vino #winelover #sommelier #conservazionevino #winetools #imparareilvino",
   "foto": null,
   "immagini": [
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/01.jpg",
@@ -12,7 +12,8 @@
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/04.jpg",
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/05.jpg",
     "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/06.jpg",
-    "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/07.jpg"
+    "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/07.jpg",
+    "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/08.jpg"
   ],
   "files": [
     {
@@ -42,6 +43,10 @@
     {
       "media_type": "IMAGE",
       "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/07.jpg"
+    },
+    {
+      "media_type": "IMAGE",
+      "image_url": "https://raw.githubusercontent.com/andremiglio/sommelier-da-divano/main/uscita/2026-12-22/08.jpg"
     }
   ]
 }
