@@ -16,7 +16,8 @@ Le slide si scrivono così (parti separate da " | "):
   foto     | didascalia
   chiusura | titolo | testo
 
-In fondo a una slide si può aggiungere  | disegno: botte  (o  disegno: nessuno).
+In fondo a una slide si può aggiungere  | disegno: botte  (o  disegno: nessuno),
+oppure  | foto: wiki:Nome file.jpg  /  foto: uff:nome  /  foto: cerca:parole in inglese.
 Senza, il robot sceglie il disegno dalle parole della slide.
 """
 import csv, hashlib, io, json
@@ -40,10 +41,13 @@ def _pairs(cell):
 def parse_slide(cell):
     p = _split(cell)
     dis = next((x.split(':', 1)[1].strip().lower() for x in p if x.lower().startswith('disegno:')), None)
-    p = [x for x in p if not x.lower().startswith('disegno:')]
+    foto = [x.split(':', 1)[1].strip() for x in p if x.lower().startswith('foto:')]
+    p = [x for x in p if not x.lower().startswith(('disegno:', 'foto:'))]
     d = _parse(p)
     if dis is not None:
         d['dis'] = dis
+    if foto:
+        d['foto_src'] = foto[0]
     return d
 
 

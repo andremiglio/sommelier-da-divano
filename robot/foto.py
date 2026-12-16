@@ -132,8 +132,63 @@ def wikimedia(soggetto, dest):
     return dict(path=str(dest), credito=f'Foto: {autore}, {lic}, via Wikimedia Commons', fonte='wikimedia', file=titolo, vino=soggetto)
 
 
+def wikimedia_file(titolo, dest):
+    """Scarica un file preciso di Wikimedia Commons, solo se la licenza è libera."""
+    import time
+    titolo = titolo.strip()
+    if not titolo.lower().startswith('file:'):
+        titolo = 'File:' + titolo
+    params = dict(action='query', format='json', titles=titolo, prop='imageinfo',
+                  iiprop='url|size|extmetadata', iiurlwidth=1600)
+    url = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(params)
+    for tentativo in range(4):
+        try:
+            data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+            break
+        except Exception:
+            if tentativo == 3:
+                raise
+            time.sleep(10 * (tentativo + 1))
+    pg = next(iter((data.get('query', {}).get('pages') or {}).values()), {})
+    ii = (pg.get('imageinfo') or [None])[0]
+    if not ii:
+        raise LookupError(f'file non trovato su Wikimedia: {titolo}')
+    meta = ii.get('extmetadata', {})
+    lic = _testo(meta.get('LicenseShortName', {}).get('value', ''))
+    if not lic or not any(lic.lower().startswith(x) for x in LICENZE):
+        raise LookupError(f'licenza non libera ({lic or "sconosciuta"}): {titolo}')
+    autore = (_testo(meta.get('Artist', {}).get('value', '')) or 'autore sconosciuto')[:60]
+    src = ii.get('thumburl') or ii['url']
+    for tentativo in range(4):
+        try:
+            pathlib.Path(dest).write_bytes(urllib.request.urlopen(urllib.request.Request(src, headers=UA), timeout=60).read())
+            break
+        except Exception:
+            if tentativo == 3:
+                raise
+            time.sleep(10 * (tentativo + 1))
+    return dict(path=str(dest), credito=f'Foto: {autore}, {lic}, via Wikimedia Commons', fonte='wikimedia', file=pg.get('title', titolo))
+
+
+def scarica(spec, dest, key=None):
+    """spec: «wiki:Nome file.jpg», «uff:nome» (foto-ufficiali) oppure «cerca:parole» / parole (Pixabay)."""
+    spec = spec.strip()
+    if spec.lower().startswith('wiki:'):
+        return wikimedia_file(spec[5:], dest)
+    if spec.lower().startswith('uff:'):
+        u = ufficiale(spec[4:].strip())
+        if not u:
+            raise LookupError(f'nessuna foto ufficiale «{spec[4:].strip()}»')
+        return u
+    if spec.lower().startswith('cerca:'):
+        spec = spec[6:]
+    return pixabay(spec.strip(), dest, key)
+
+
 def trova(post, cartella):
     dest = pathlib.Path(cartella) / 'foto.jpg'
+    if post['foto'].lower().startswith(('wiki:', 'uff:')):   # foto di copertina scelta a mano
+        return scarica(post['foto'], dest)
     if post['vino']:
         return ufficiale(post['vino']) or wikimedia(post['vino'], dest)
     return pixabay(post['foto'], dest)

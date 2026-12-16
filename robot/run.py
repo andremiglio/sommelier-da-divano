@@ -12,7 +12,7 @@ Variabili d'ambiente:
 import asyncio, datetime as dt, json, os, pathlib, shutil, sys, urllib.request
 from playwright.async_api import async_playwright
 from .piano import leggi
-from .foto import trova, ufficiale
+from .foto import trova, ufficiale, scarica
 from .impagina import impagina, STILE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -72,10 +72,29 @@ async def main():
                         foto['cerca'] = post['foto']
             except Exception as ex:
                 foto = None; errori.append(f'{post["data"]}: ricerca foto fallita ({ex})')
+            # foto dentro le slide (| foto: ... nel foglio)
+            crediti = []
+            for k, sl in enumerate(post['slides']):
+                if sl.get('foto_src'):
+                    try:
+                        f = scarica(sl['foto_src'], cartella / f'slide-foto-{k + 2}.jpg')
+                        sl['_foto'] = f
+                        if f.get('fonte') in ('wikimedia', 'ufficiale') and f.get('credito'):
+                            crediti.append(f['credito'])
+                    except Exception as ex:
+                        errori.append(f'{post["data"]}: foto della slide {k + 2} non trovata ({str(ex)[:160]})')
+            # regola: i post su un vino preciso (colonna vino) devono avere la foto della bottiglia in copertina
+            if post['vino'] and not foto:
+                errori.append(f'{post["data"]}: MANCA LA FOTO DELLA BOTTIGLIA ({post["vino"]}) - carosello non preparato, '
+                              f'aggiungi una foto in foto-ufficiali o scrivi wiki:<file> nella colonna foto_cerca')
+                shutil.rmtree(cartella)
+                continue
             files = await impagina(page, post, cartella, foto)
             # nessuna fonte sulle immagini; nella caption solo dove la licenza lo chiede (Wikimedia) o se c'è il file .txt
-            serve = foto and foto.get('credito') and foto.get('fonte') in ('wikimedia', 'ufficiale')
-            caption = post['caption'] + (f'\n\n📷 {foto["credito"]}' if serve else '')
+            if foto and foto.get('credito') and foto.get('fonte') in ('wikimedia', 'ufficiale'):
+                crediti.insert(0, foto['credito'])
+            crediti = list(dict.fromkeys(crediti))
+            caption = post['caption'] + (('\n\n' + '\n'.join(f'📷 {c}' for c in crediti)) if crediti else '')
             manifest = dict(data=post['data'], ora=post['ora'], riga=post['riga'], firma=post['firma'] + STILE,
                             caption=caption, foto=foto and {k: v for k, v in foto.items() if k != 'path'},
                             immagini=[f'{base}/{post["data"]}/{f}' for f in files])

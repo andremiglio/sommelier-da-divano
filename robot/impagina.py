@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '18'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '19'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 # parole -> illustrazione. Le illustrazioni sono in assets/illustrazioni (PNG trasparenti);
@@ -145,6 +145,15 @@ em{{font-style:normal;color:var(--red)}} u{{text-decoration:none;color:var(--gol
 .cta .main{{justify-content:flex-start;padding-top:70px}}
 .cta .body{{max-width:820px}}
 .follow{{color:var(--red);margin-top:34px;font:700 52px "Caveat"}}
+/* foto dentro le slide interne */
+.s.sfoto .main{{justify-content:flex-start;padding-top:90px;padding-bottom:440px}}
+.pola.sf{{z-index:1}}
+.pola.sfl{{right:70px;bottom:118px;width:auto;transform:rotate(2.5deg)}}
+.pola.sfl img{{height:340px;width:auto;max-width:640px;aspect-ratio:auto;object-fit:cover}}
+.pola.sfp{{right:90px;bottom:108px;width:auto;transform:rotate(3.5deg)}}
+.pola.sfp img{{height:370px;width:auto;max-width:400px;aspect-ratio:auto;object-fit:cover}}
+.sf-cut{{position:absolute;right:90px;bottom:118px;height:430px;width:380px;display:flex;justify-content:flex-end;align-items:flex-end;z-index:1}}
+.sf-cut img{{max-height:100%;max-width:100%;filter:drop-shadow(0 22px 22px rgba(60,20,20,.35))}}
 /* disegni a pastello nelle slide interne */
 .s.dis .main{{justify-content:flex-start;padding-top:90px;padding-bottom:400px}}
 .dis-ill{{position:absolute;right:70px;bottom:135px;width:520px;height:400px;object-fit:contain;object-position:right bottom;transform:rotate(var(--r));z-index:1;color:var(--red)}}
@@ -220,13 +229,13 @@ def e_larga(foto):
 
 def scontornata(foto, dove):
     cred = ''  # nessuna fonte sulle immagini
-    return f'<div class="cut {dove}"><img src="{pathlib.Path(foto["path"]).as_uri()}"><p class="cred">{e(cred)}</p></div>'
+    return f'<div class="cut {dove}"><img src="{pathlib.Path(foto["path"]).resolve().as_uri()}"><p class="cred">{e(cred)}</p></div>'
 
 
 def polaroid(foto, cap=''):
     cred = ''  # nessuna fonte sulle immagini
     larga = ' wide' if e_larga(foto) else ''
-    return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).as_uri()}">'
+    return (f'<div class="pola{larga}"><span class="tape"></span><img src="{pathlib.Path(foto["path"]).resolve().as_uri()}">'
             f'<p class="cap">{e(cap)}</p><p class="cred">{e(cred)}</p></div>')
 
 
@@ -242,7 +251,7 @@ def slide_html(post, s, i, n, foto):
         cut = next((f for f in tutte if f.get('cut')), None)
         pol = next((f for f in tutte if not f.get('cut')), None)
         if cut:
-            sog = f'<div class="cut"><img src="{pathlib.Path(cut["path"]).as_uri()}"></div>'
+            sog = f'<div class="cut"><img src="{pathlib.Path(cut["path"]).resolve().as_uri()}"></div>'
         elif pol:
             sog = polaroid(pol)
         else:
@@ -294,7 +303,14 @@ def slide_html(post, s, i, n, foto):
     elif t == 'cta':
         main = f'<h2 class="hand big" data-fit>{m(s["big"])}</h2><p class="body">{m(s["body"])}</p><p class="follow">Segui {HANDLE} per un vino al giorno</p>'
         extra = f'<img class="char cta-p" src="{png("personaggio-divano")}">'
-    if t in ('text', 'big') and s.get('_dis'):
+    if t in ('text', 'big') and s.get('_foto'):
+        f = s['_foto']
+        cls += ' sfoto'
+        if f.get('cut'):
+            extra += f'<div class="sf-cut"><img src="{pathlib.Path(f["path"]).resolve().as_uri()}"></div>'
+        else:
+            extra += polaroid(f).replace('class="pola', 'class="pola sf' + (' sfl' if e_larga(f) else ' sfp'), 1)
+    elif t in ('text', 'big') and s.get('_dis'):
         cls += ' dis'
         extra += ill_html(s['_dis'], 'dis-ill', f'--r:{(-3 if i % 2 else 3)}deg')
     go = ' →' if i < n else ''
@@ -311,6 +327,9 @@ async def impagina(page, post, cartella, foto):
     if post['slides'] and 'thermo' in (post['slides'][0].get('ill') or ''):
         usati.add('termometro')
     for k, s in enumerate(slides):
+        if s.get('_foto'):
+            s['_foto'] = prepara(s['_foto'], cartella, f'slide-{k}')
+            continue
         if s['t'] in ('text', 'big'):
             nome = scegli_disegno(s, usati)
             if nome:
