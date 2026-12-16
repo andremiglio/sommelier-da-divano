@@ -6,7 +6,7 @@ from .disegni import ill
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = (ROOT / 'assets').as_uri()
 HANDLE = '@sommelierdadivano'
-STILE = '19'  # cambiarlo fa rifare al robot i caroselli già pronti
+STILE = '20'  # cambiarlo fa rifare al robot i caroselli già pronti
 e = lambda s: html.escape(s or '', quote=False)
 
 # parole -> illustrazione. Le illustrazioni sono in assets/illustrazioni (PNG trasparenti);
@@ -169,7 +169,7 @@ svg.dis-ill{{filter:url(#crayon)}}
 .k2.chr .cerchio{{left:340px}} .k2 .cerchio{{position:absolute;width:620px;height:620px;left:230px;bottom:90px;border-radius:50%;background:var(--red);opacity:.13}}
 .k2 .sog{{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;align-items:flex-end}}
 .k2 .sog .char{{position:static;width:640px;max-height:640px;object-fit:contain;margin-left:250px}}
-.k2 .sog .cut{{position:static}} .k2 .sog .cut img{{max-height:700px;max-width:560px}}
+.k2 .sog .cut{{position:static}} .k2 .sog .cut img{{max-height:min(560px,calc(1350px - var(--tt,620px)));max-width:520px}}
 .k2 .sog .pola{{position:static;width:470px;transform:rotate(4deg);margin-bottom:20px}}
 .k2 .sog .pola.wide{{width:700px}}
 .k2 .prop{{position:absolute;left:56px;bottom:330px;width:250px;height:380px;color:var(--red);z-index:2;display:flex;align-items:flex-end}} .k2 .prop.rdp{{filter:url(#crayon)}} .k2 .prop svg{{width:100%;height:100%}} .k2 .prop img{{width:100%;max-height:100%;object-fit:contain;transform:rotate(-6deg)}}
