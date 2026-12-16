@@ -49,6 +49,13 @@ async def main():
                 import hashlib
                 files = [uff] + uff.get('altre', [])
                 post['firma'] += hashlib.sha1('|'.join(f"{f['path']}:{os.path.getsize(f['path'])}:{f['credito']}" for f in files).encode()).hexdigest()[:6]
+            # se cambia una foto ufficiale usata dentro una slide (foto: uff:...), il carosello va rifatto
+            import hashlib as _h
+            uffs = [sl['foto_src'][4:].strip() for sl in post['slides'] if sl.get('foto_src', '').lower().startswith('uff:')]
+            for nome in uffs:
+                u = ufficiale(nome)
+                if u:
+                    post['firma'] += _h.sha1(f"{u['path']}:{os.path.getsize(u['path'])}".encode()).hexdigest()[:4]
             man = cartella / 'manifest.json'
             if man.exists() and json.loads(man.read_text()).get('firma') == post['firma'] + STILE:
                 saltati.append(post['data']); continue          # già pronto e non modificato
