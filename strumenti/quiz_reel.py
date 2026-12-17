@@ -22,7 +22,7 @@ for i, (a, b, w) in enumerate(R):
 def lato(r, k, pos):
     n, s, p, f = r['a'] if k == 0 else r['b']
     return f'''<div class="lato {pos}" id="L{pos}{r['i']}">
-      <div class="pola"><img src="{((REPO / 'foto-ufficiali' / 'opus-one.jpg') if f == 'opus-one' else (F / (f + '.jpg'))).as_uri()}"></div>
+      <div class="pola"><img src="{((REPO / 'foto-ufficiali' / (f + '.jpg')) if (REPO / 'foto-ufficiali' / (f + '.jpg')).exists() else (F / (f + '.jpg'))).as_uri()}"></div>
       <div class="txt"><div class="nome">{n}</div><div class="sub">{s}</div>
       <div class="prezzo" data-v="{p}">{eur(p)}</div></div>
       <div class="timbro">PIÙ CARO!</div></div>'''
@@ -53,7 +53,7 @@ body{{width:1080px;height:1920px;overflow:hidden;background:url({A}/paper.jpg) c
 .prezzo{{font:400 112px CB;margin-top:26px;white-space:nowrap;opacity:0;transform-origin:0 60%}}
 .su .prezzo{{color:#F4EBDD}}
 .timbro{{position:absolute;left:150px;font:400 86px CB;padding:0 30px 10px;border-radius:20px;opacity:0;z-index:4;white-space:nowrap}}
-.su .timbro{{top:700px;background:#F4EBDD;color:#8A1820}} .giu .timbro{{top:440px;background:#8A1820;color:#F4EBDD}}
+.su .timbro{{top:770px;background:#F4EBDD;color:#8A1820}} .giu .timbro{{top:520px;background:#8A1820;color:#F4EBDD}}
 #cerchio{{position:absolute;left:540px;top:960px;width:250px;height:250px;margin:-125px;border-radius:50%;background:#F4EBDD;border:10px solid #8A1820;z-index:10;display:flex;align-items:center;justify-content:center;font:400 150px CB;color:#8A1820;box-shadow:0 14px 30px rgba(40,10,10,.35)}}
 #anello{{position:absolute;left:540px;top:960px;width:290px;height:290px;margin:-145px;z-index:11}}
 #hook{{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url({A}/paper.jpg) center/cover;text-align:center;padding:0 80px}}
