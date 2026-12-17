@@ -24,7 +24,8 @@ VOCE = K.get_voice_style('im_nicola') * .6 + K.get_voice_style('am_fenrir') * .4
 def parla(t, testo, speed=1.12):
     au, sr0 = K.create(testo, voice=VOCE, speed=speed, lang='it')
     au = np.interp(np.arange(0, len(au) * SR / sr0) * sr0 / SR, np.arange(len(au)), au)
-    nz = np.where(np.abs(au) > 0.01)[0]; au = au[nz[0]:nz[-1] + 1] if len(nz) else au
+    nz = np.where(np.abs(au) > 0.01)[0]; au = au[nz[0]:] if len(nz) else au
+    f = min(len(au), int(0.04 * SR)); au[-f:] *= np.linspace(1, 0, f)
     put(voce, t, au / np.abs(au).max(), 1.0); return len(au) / SR
 ROUNDS = [('Dom Perignòn', 'Cristal', 1, 'trecentocinquanta euro'),
           ('Òpus uàn', 'Sassicaia', 0, 'quattrocentoquarantacinque euro'),
@@ -38,7 +39,7 @@ for r, (a, b, w, prezzo) in enumerate(ROUNDS):
         put(sfx, t0 + INTRO + k * 0.2, tick(), 0.5)
     tr = t0 + INTRO + CONTA
     put(sfx, tr, ding(), 0.45)
-    parla(tr + 0.35, f'{(a, b)[w]}!')
+    parla(tr + 0.35, f'{(a, b)[w]}.', 1.0)
 parla(TOT - FINE + 0.2, 'Quante ne hai indovinate? Scrivilo nei commenti!')
 def salva(nome, x):
     with wave.open(nome, 'w') as f:
