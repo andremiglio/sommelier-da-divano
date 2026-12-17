@@ -22,7 +22,7 @@ for i, (a, b, w) in enumerate(R):
 def lato(r, k, pos):
     n, s, p, f = r['a'] if k == 0 else r['b']
     return f'''<div class="lato {pos}" id="L{pos}{r['i']}">
-      <div class="pola"><img src="{(F / (f + '.jpg')).as_uri()}"></div>
+      <div class="pola"><img src="{((REPO / 'foto-ufficiali' / 'opus-one.jpg') if f == 'opus-one' else (F / (f + '.jpg'))).as_uri()}"></div>
       <div class="txt"><div class="nome">{n}</div><div class="sub">{s}</div>
       <div class="prezzo" data-v="{p}">{eur(p)}</div></div>
       <div class="timbro">PIÙ CARO!</div></div>'''
