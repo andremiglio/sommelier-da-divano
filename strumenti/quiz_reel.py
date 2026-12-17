@@ -53,7 +53,7 @@ body{{width:1080px;height:1920px;overflow:hidden;background:url({A}/paper.jpg) c
 .prezzo{{font:400 112px CB;margin-top:26px;white-space:nowrap;opacity:0;transform-origin:0 60%}}
 .su .prezzo{{color:#F4EBDD}}
 .timbro{{position:absolute;left:150px;font:400 86px CB;padding:0 30px 10px;border-radius:20px;opacity:0;z-index:4;white-space:nowrap}}
-.su .timbro{{top:770px;background:#F4EBDD;color:#8A1820}} .giu .timbro{{top:520px;background:#8A1820;color:#F4EBDD}}
+.su .timbro{{top:770px;left:60px;background:#F4EBDD;color:#8A1820}} .giu .timbro{{top:520px;background:#8A1820;color:#F4EBDD}}
 #cerchio{{position:absolute;left:540px;top:960px;width:250px;height:250px;margin:-125px;border-radius:50%;background:#F4EBDD;border:10px solid #8A1820;z-index:10;display:flex;align-items:center;justify-content:center;font:400 150px CB;color:#8A1820;box-shadow:0 14px 30px rgba(40,10,10,.35)}}
 #anello{{position:absolute;left:540px;top:960px;width:290px;height:290px;margin:-145px;z-index:11}}
 #hook{{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url({A}/paper.jpg) center/cover;text-align:center;padding:0 80px}}
