@@ -20,8 +20,9 @@ def put(buf, t, s, v):
     i = int(t * SR); j = min(N, i + len(s)); buf[i:j] += v * s[:j - i]
 # --- voce (Kokoro, femminile italiana)
 K = Kokoro('/tmp/kok/kokoro-v1.0.onnx', '/tmp/kok/voices-v1.0.bin')
+VOCE = K.get_voice_style('im_nicola') * .6 + K.get_voice_style('am_fenrir') * .4  # voce C
 def parla(t, testo, speed=1.12):
-    au, sr0 = K.create(testo, voice='im_nicola', speed=speed, lang='it')
+    au, sr0 = K.create(testo, voice=VOCE, speed=speed, lang='it')
     au = np.interp(np.arange(0, len(au) * SR / sr0) * sr0 / SR, np.arange(len(au)), au)
     nz = np.where(np.abs(au) > 0.01)[0]; au = au[nz[0]:nz[-1] + 1] if len(nz) else au
     put(voce, t, au / np.abs(au).max(), 1.0); return len(au) / SR
@@ -44,6 +45,6 @@ def salva(nome, x):
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
 salva('sfx.wav', sfx / np.abs(sfx).max() * 0.8); salva('voce.wav', voce * 0.9)
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'voce.wav', '-i', 'sfx.wav', '-filter_complex',
-  '[1]volume=0.45[s];[0]asplit[v][sc];[s][sc]sidechaincompress=threshold=0.05:ratio=4:attack=10:release=200[sd];[v][sd]amix=inputs=2:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5[a]',
+  '[1]volume=0.45[s];[0]rubberband=pitch=0.94:formant=preserved,highpass=f=60,asplit[v][sc];[s][sc]sidechaincompress=threshold=0.05:ratio=4:attack=10:release=200[sd];[v][sd]amix=inputs=2:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5[a]',
   '-map', '[a]', '-ar', '48000', 'mix.wav'], check=True)
 print('ok', TOT)
