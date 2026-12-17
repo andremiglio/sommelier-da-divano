@@ -21,7 +21,7 @@ def put(buf, t, s, v):
 # --- voce (Kokoro, femminile italiana)
 K = Kokoro('/tmp/kok/kokoro-v1.0.onnx', '/tmp/kok/voices-v1.0.bin')
 def parla(t, testo, speed=1.12):
-    au, sr0 = K.create(testo, voice='if_sara', speed=speed, lang='it')
+    au, sr0 = K.create(testo, voice='im_nicola', speed=speed, lang='it')
     au = np.interp(np.arange(0, len(au) * SR / sr0) * sr0 / SR, np.arange(len(au)), au)
     nz = np.where(np.abs(au) > 0.01)[0]; au = au[nz[0]:nz[-1] + 1] if len(nz) else au
     put(voce, t, au / np.abs(au).max(), 1.0); return len(au) / SR
@@ -37,7 +37,7 @@ for r, (a, b, w, prezzo) in enumerate(ROUNDS):
         put(sfx, t0 + INTRO + k * 0.2, tick(), 0.5)
     tr = t0 + INTRO + CONTA
     put(sfx, tr, ding(), 0.45)
-    parla(tr + 0.35, f'{(a, b)[w]}! {prezzo}.')
+    parla(tr + 0.35, f'{(a, b)[w]}!')
 parla(TOT - FINE + 0.2, 'Quante ne hai indovinate? Scrivilo nei commenti!')
 def salva(nome, x):
     with wave.open(nome, 'w') as f:
