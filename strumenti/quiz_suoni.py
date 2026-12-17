@@ -29,10 +29,10 @@ ROUNDS = [('Dom Perignòn', 'Cristal', 1, 'trecentocinquanta euro'),
           ('Òpus uàn', 'Sassicaia', 0, 'quattrocentoquarantacinque euro'),
           ('Sciatò Margò', 'Masseto', 1, 'ottocentosessantacinque euro'),
           ('Romanè Contì', 'Petrùs', 0, 'ventunomilasettecento euro!')]
-parla(0.15, 'Quale bottiglia costa di più?')
+print('hook', parla(0.15, 'Quale costa di più? L’ultimo è quasi impossibile!', 1.15))
 for r, (a, b, w, prezzo) in enumerate(ROUNDS):
     t0 = HOOK + r * ROUND
-    parla(t0 + 0.15, f'{a}… oppure {b}?')
+    print('r', r, parla(t0 + 0.15, ('Round finale! ' if r == NR - 1 else '') + f'{a}… oppure {b}?'))
     for k in range(int(CONTA / 0.2)):
         put(sfx, t0 + INTRO + k * 0.2, tick(), 0.5)
     tr = t0 + INTRO + CONTA
