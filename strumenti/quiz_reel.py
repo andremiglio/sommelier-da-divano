@@ -10,8 +10,8 @@ R = [  # (nome, sotto, prezzo €, foto) x2 ; indice del più caro
 ]
 # alterna la posizione del vincente per non renderlo prevedibile
 SWAP = [False, True, False, True]
-FATTI = ['Nato nel 1876 per lo zar Alessandro II', 'Nato dall’unione di Mondavi e Rothschild',
-         'Merlot in purezza, dalla costa toscana', 'Costa più di 4 Pétrus messi insieme']
+FATTI = ['', '',
+         '', '']
 HOOK = 2.9; INTRO = 0.6; CONTA = 5.0; RIV = 2.6; FINE = 3.6
 ROUND = INTRO + CONTA + RIV
 TOT = HOOK + ROUND * len(R) + FINE
