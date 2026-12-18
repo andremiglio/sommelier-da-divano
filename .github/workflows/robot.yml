@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # e quando lo lanci a mano da GitHub
   push:                     # e quando cambia il robot (non le slide che prepara)
     branches: [main]
-    paths-ignore: ['uscita/**', 'README.md', 'ai-visibilita/**', '.github/workflows/ai-visibilita.yml']
+    paths-ignore: ['uscita/**', 'README.md', 'ai-visibilita/**', '.github/workflows/ai-visibilita.yml', 'laboratorio/**', '.github/workflows/laboratorio.yml']
 
 permissions:
   contents: write
