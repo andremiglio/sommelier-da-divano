@@ -28,7 +28,7 @@ def yahoo(sim):
     out = {}
     for ts, v in zip(r["timestamp"], r["indicators"]["adjclose"][0]["adjclose"]):
         if v is not None:
-            out[datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m")] = round(v, 6)
+            out[datetime.fromtimestamp(ts + 3 * 86400, timezone.utc).strftime("%Y-%m")] = round(v, 6)
     return out
 
 def bce(chiave):
@@ -38,7 +38,7 @@ def bce(chiave):
 def yahoo_tasso(sim):
     d = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sim}?period1=0&period2=9999999999&interval=1mo"))
     r = d["chart"]["result"][0]
-    return {datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m"): v
+    return {datetime.fromtimestamp(ts + 3 * 86400, timezone.utc).strftime("%Y-%m"): v
             for ts, v in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if v is not None}
 
 oro = {r["Date"]: float(r["Price"]) for r in csv.DictReader(io.StringIO(get(
