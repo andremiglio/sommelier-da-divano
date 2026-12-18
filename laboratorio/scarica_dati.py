@@ -48,6 +48,8 @@ dati = {
     "aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "nasdaq_usd": yahoo("QQQ"),
     "treasury_usd": yahoo("VFITX"),
+    "europa_usd": yahoo("IEV"),        # iShares Europe ETF (S&P Europe 350), dal 2000
+    "bund_eur": yahoo("XGLE.DE"),      # Xtrackers Eurozone Government Bond 1C, dal 2007
     "oro_usd": oro,
     "eurusd": bce("EXR/M.USD.EUR.SP00.E"),          # dollari per 1 euro, fine mese
     "tasso_usd": yahoo_tasso("^IRX"),                # T-bill USA a 13 settimane, % annuo
